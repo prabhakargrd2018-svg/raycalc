@@ -1,37 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://raycalc.in/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <url><loc>https://raycalc.in/age-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/emi-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/percentage-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/sip-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/bmi-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/land-area-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/discount-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/gst-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/jpg-to-pdf.html</loc></url>
-  <url><loc>https://raycalc.in/image-compressor.html</loc></url>
-  <url><loc>https://raycalc.in/pdf-compressor.html</loc></url>
-  <url><loc>https://raycalc.in/pdf-to-jpg.html</loc></url>
-  <url><loc>https://raycalc.in/pdf-merge.html</loc></url>
-  <url><loc>https://raycalc.in/image-resizer.html</loc></url>
-  <url><loc>https://raycalc.in/home-loan-emi.html</loc></url>
-  <url><loc>https://raycalc.in/typing-test.html</loc></url>
-  <url><loc>https://raycalc.in/photo-signature-resizer.html</loc></url>
-  <url><loc>https://raycalc.in/qr-code-generator.html</loc></url>
-  <url><loc>https://raycalc.in/pdf-split.html</loc></url>
-  <url><loc>https://raycalc.in/fd-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/swp-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/lumpsum-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/date-difference-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/compound-interest-calculator.html</loc></url>
-  <url><loc>https://raycalc.in/unit-converter.html</loc></url>
-  <url><loc>https://raycalc.in/pdf-lock-unlock.html</loc></url>
-
 </urlset>
