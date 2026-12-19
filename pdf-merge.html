@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Merger - RAYCALC</title>
+<meta name="description" content="Merge multiple PDF files into one PDF document online for free with RAYCALC.">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
+header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:850px;margin:45px auto;padding:30px;background:white;border-radius:15px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:30px;margin-bottom:12px}
+.description{color:#687586;line-height:1.6;margin-bottom:25px}
+.upload{display:block;padding:35px 15px;text-align:center;border:2px dashed #8aafc7;border-radius:12px;background:#f7fbfe;cursor:pointer}
+.upload strong{display:block;color:#21678f;font-size:18px;margin-bottom:8px}
+.upload span{color:#687586;font-size:14px}
+.upload input{display:none}
+.file-list{margin-top:25px}
+.file-item{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:12px;border:1px solid #e0e6eb;border-radius:10px}
+.file-info{flex:1;min-width:0}
+.file-info strong{display:block;overflow-wrap:anywhere;font-size:14px}
+.file-info small{display:block;color:#687586;margin-top:5px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+button{border:0;border-radius:7px;background:#21678f;color:white;padding:10px 12px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+.remove{background:#d94b4b}
+#mergeBtn{width:100%;padding:16px;margin-top:20px;font-size:17px}
+.status{margin-top:18px;text-align:center;color:#21678f;font-weight:bold;line-height:1.5}
+.empty{text-align:center;color:#8793a0;padding:18px}
+.note{font-size:13px;color:#687586;margin-top:20px;line-height:1.6}
+@media(max-width:600px){.container{margin:20px 12px;padding:20px}h1{font-size:25px}.file-item{flex-wrap:wrap}.actions{width:100%}}
+</style>
+</head>
+<body>
+
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>PDF Merge</h1>
+<p class="description">Combine multiple PDF files into one document. Arrange their order before merging.</p>
+
+<label class="upload">
+<strong>+ Select PDF Files</strong>
+<span>Select two or more PDF documents</span>
+<input type="file" id="pdfFiles" accept=".pdf,application/pdf" multiple>
+</label>
+
+<div class="file-list" id="fileList">
+<p class="empty">No PDF files selected yet.</p>
+</div>
+
+<button id="mergeBtn" disabled>Merge PDF Files</button>
+<p class="status" id="status" aria-live="polite"></p>
+
+<p class="note">Your PDF files are processed in your browser. Do not close this page while merging. Password-protected PDFs may not be supported.</p>
+</main>
+
+<script>
+const fileInput=document.getElementById("pdfFiles");
+const fileList=document.getElementById("fileList");
+const mergeBtn=document.getElementById("mergeBtn");
+const statusText=document.getElementById("status");
+
+let files=[];
+
+function formatSize(bytes){
+    if(bytes<1024)return bytes+" B";
+    if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+    return (bytes/1024/1024).toFixed(2)+" MB";
+}
+
+function renderFiles(){
+    fileList.innerHTML="";
+
+    if(files.length===0){
+        fileList.innerHTML='<p class="empty">No PDF files selected yet.</p>';
+    }
+
+    files.forEach((file,index)=>{
+        const row=document.createElement("div");
+        row.className="file-item";
+
+        const info=document.createElement("div");
+        info.className="file-info";
+
+        const name=document.createElement("strong");
+        name.textContent=(index+1)+". "+file.name;
+
+        const size=document.createElement("small");
+        size.textContent=formatSize(file.size);
+
+        info.append(name,size);
+
+        const actions=document.createElement("div");
+        actions.className="actions";
+
+        const up=document.createElement("button");
+        up.textContent="↑";
+        up.title="Move up";
+        up.disabled=index===0;
+        up.onclick=()=>moveFile(index,-1);
+
+        const down=document.createElement("button");
+        down.textContent="↓";
+        down.title="Move down";
+        down.disabled=index===files.length-1;
+        down.onclick=()=>moveFile(index,1);
+
+        const remove=document.createElement("button");
+        remove.textContent="Remove";
+        remove.className="remove";
+        remove.onclick=()=>{
+            files.splice(index,1);
+            renderFiles();
+        };
+
+        actions.append(up,down,remove);
+        row.append(info,actions);
+        fileList.appendChild(row);
+    });
+
+    mergeBtn.disabled=files.length<2;
+}
+
+fileInput.addEventListener("change",()=>{
+    const selected=Array.from(fileInput.files);
+
+    selected.forEach(file=>{
+        if(file.type!=="application/pdf" &&
+           !file.name.toLowerCase().endsWith(".pdf")){
+            alert(file.name+" is not a PDF file. Skipped.");
+            return;
+        }
+
+        files.push(file);
+    });
+
+    fileInput.value="";
+    statusText.textContent="";
+    renderFiles();
+});
+
+function moveFile(index,direction){
+    const target=index+direction;
+
+    if(target<0 || target>=files.length)return;
+
+    [files[index],files[target]]=[files[target],files[index]];
+    renderFiles();
+}
+
+mergeBtn.addEventListener("click",async()=>{
+    if(files.length<2)return;
+
+    mergeBtn.disabled=true;
+    statusText.textContent="Merging PDF files...";
+
+    try{
+        const mergedPdf=await PDFLib.PDFDocument.create();
+
+        for(let i=0;i<files.length;i++){
+            statusText.textContent=
+                "Processing file "+(i+1)+" of "+files.length+"...";
+
+            const bytes=await files[i].arrayBuffer();
+            const sourcePdf=await PDFLib.PDFDocument.load(bytes);
+
+            const copiedPages=await mergedPdf.copyPages(
+                sourcePdf,
+                sourcePdf.getPageIndices()
+            );
+
+            copiedPages.forEach(page=>mergedPdf.addPage(page));
+        }
+
+        statusText.textContent="Preparing merged PDF...";
+
+        const mergedBytes=await mergedPdf.save();
+        const blob=new Blob([mergedBytes],{type:"application/pdf"});
+        const url=URL.createObjectURL(blob);
+
+        const link=document.createElement("a");
+        link.href=url;
+        link.download="raycalc-merged.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+        statusText.textContent="PDF files merged successfully! Your download has started.";
+
+    }catch(error){
+        console.error(error);
+        statusText.textContent=
+            "Could not merge these PDFs. Check whether any file is damaged or password-protected.";
+    }finally{
+        mergeBtn.disabled=files.length<2;
+    }
+});
+
+renderFiles();
+</script>
+</body>
+</html>

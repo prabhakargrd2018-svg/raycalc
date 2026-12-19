@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Land Area Calculator - RAYCALC</title>
+<meta name="description" content="Calculate land area in square feet, square metres, decimal, acres and hectares with RAYCALC.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 40px;border-bottom:1px solid #eee}
+header a{color:#236b98;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:760px;margin:60px auto;padding:40px;background:white;border-radius:16px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:34px;margin-bottom:18px}
+.description{color:#687586;font-size:18px;line-height:1.5;margin-bottom:30px}
+label{display:block;font-weight:bold;margin:20px 0 10px}
+input,select{width:100%;padding:15px;border:1px solid #ccc;border-radius:10px;font-size:17px;background:white}
+button{width:100%;padding:17px;margin-top:28px;background:#21678f;color:white;border:0;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
+button:hover{background:#174e70}
+.result{display:none;margin-top:28px;padding:25px;background:#eaf6fd;border-radius:12px}
+.result h2{margin-bottom:18px}
+.result p{margin:13px 0;color:#526477;font-size:17px}
+.result strong{color:#21678f}
+.note{font-size:14px;color:#687586;margin-top:18px;line-height:1.5}
+@media(max-width:600px){.container{margin:25px 15px;padding:25px}h1{font-size:28px}header{padding:18px 20px}}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html">RAYCALC</a>
+</header>
+
+<div class="container">
+<h1>Land Area Calculator</h1>
+<p class="description">Calculate land area and convert it into different measurement units.</p>
+
+<label>Length (feet)</label>
+<input type="number" id="length" value="45" min="0" step="any">
+
+<label>Width (feet)</label>
+<input type="number" id="width" value="30" min="0" step="any">
+
+<button onclick="calculateArea()">Calculate Land Area</button>
+
+<div class="result" id="result">
+<h2>Your Land Area</h2>
+<p>Square Feet: <strong id="sqft"></strong></p>
+<p>Square Metres: <strong id="sqm"></strong></p>
+<p>Decimal: <strong id="decimal"></strong></p>
+<p>Acres: <strong id="acre"></strong></p>
+<p>Hectares: <strong id="hectare"></strong></p>
+<p>Square Yards (Gaj): <strong id="gaj"></strong></p>
+</div>
+
+<p class="note">Note: Katha and other local land units vary by region. Confirm the local measurement before using it for property transactions.</p>
+</div>
+
+<script>
+function calculateArea(){
+    const length = Number(document.getElementById("length").value);
+    const width = Number(document.getElementById("width").value);
+
+    if(!Number.isFinite(length) || !Number.isFinite(width) || length <= 0 || width <= 0){
+        alert("Please enter valid length and width.");
+        return;
+    }
+
+    const area = length * width;
+
+    document.getElementById("sqft").textContent = area.toLocaleString("en-IN",{maximumFractionDigits:2}) + " sq ft";
+    document.getElementById("sqm").textContent = (area * 0.092903).toFixed(2) + " sq m";
+    document.getElementById("decimal").textContent = (area / 435.6).toFixed(3);
+    document.getElementById("acre").textContent = (area / 43560).toFixed(4);
+    document.getElementById("hectare").textContent = (area / 107639.104).toFixed(5);
+    document.getElementById("gaj").textContent = (area / 9).toFixed(2);
+
+    document.getElementById("result").style.display = "block";
+}
+
+calculateArea();
+</script>
+
+</body>
+</html>

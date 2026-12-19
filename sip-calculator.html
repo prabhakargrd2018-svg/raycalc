@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP Calculator - RAYCALC</title>
+<meta name="description" content="Calculate your monthly SIP investment, estimated returns and total investment value with RAYCALC's free SIP calculator.">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7fa;
+    color: #172033;
+}
+
+header {
+    background: white;
+    padding: 20px 40px;
+    border-bottom: 1px solid #eee;
+}
+
+header a {
+    color: #236b98;
+    text-decoration: none;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 760px;
+    margin: 70px auto;
+    padding: 40px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+}
+
+h1 {
+    font-size: 36px;
+    margin-bottom: 18px;
+}
+
+.description {
+    color: #687586;
+    font-size: 18px;
+    margin-bottom: 35px;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 22px 0 10px;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    margin-top: 28px;
+    background: #21678f;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #174e70;
+}
+
+.result {
+    margin-top: 28px;
+    padding: 25px;
+    background: #eaf6fd;
+    border-radius: 12px;
+    display: none;
+}
+
+.result h2 {
+    margin-bottom: 20px;
+}
+
+.result p {
+    margin: 14px 0;
+    color: #526477;
+    font-size: 17px;
+}
+
+.result strong {
+    color: #21678f;
+}
+
+@media(max-width:600px) {
+    .container {
+        margin: 25px 15px;
+        padding: 25px;
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    header {
+        padding: 18px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">RAYCALC</a>
+</header>
+
+<div class="container">
+
+    <h1>SIP Calculator</h1>
+
+    <p class="description">
+        Calculate the estimated returns on your monthly mutual fund SIP investments.
+    </p>
+
+    <label>Monthly Investment (₹)</label>
+    <input type="number" id="monthly" value="5000" min="1">
+
+    <label>Expected Annual Return (%)</label>
+    <input type="number" id="rate" value="12" min="0" step="0.1">
+
+    <label>Investment Period (Years)</label>
+    <input type="number" id="years" value="10" min="1">
+
+    <button onclick="calculateSIP()">Calculate SIP Returns</button>
+
+    <div class="result" id="result">
+        <h2>Your SIP Details</h2>
+        <p>Total Investment: <strong id="invested"></strong></p>
+        <p>Estimated Returns: <strong id="returns"></strong></p>
+        <p>Total Future Value: <strong id="total"></strong></p>
+    </div>
+
+</div>
+
+<script>
+function calculateSIP() {
+
+    const monthly = Number(document.getElementById("monthly").value);
+    const annualRate = Number(document.getElementById("rate").value);
+    const years = Number(document.getElementById("years").value);
+
+    if (
+        !Number.isFinite(monthly) ||
+        !Number.isFinite(annualRate) ||
+        !Number.isFinite(years) ||
+        monthly <= 0 ||
+        annualRate < 0 ||
+        years <= 0
+    ) {
+        alert("Please enter valid investment details.");
+        return;
+    }
+
+    const months = years * 12;
+    const monthlyRate = annualRate / 12 / 100;
+
+    let futureValue;
+
+    if (monthlyRate === 0) {
+        futureValue = monthly * months;
+    } else {
+        futureValue = monthly *
+            ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
+            (1 + monthlyRate);
+    }
+
+    const investment = monthly * months;
+    const estimatedReturns = futureValue - investment;
+
+    const format = value =>
+        "₹" + Math.round(value).toLocaleString("en-IN");
+
+    document.getElementById("invested").textContent = format(investment);
+    document.getElementById("returns").textContent = format(estimatedReturns);
+    document.getElementById("total").textContent = format(futureValue);
+
+    document.getElementById("result").style.display = "block";
+}
+
+calculateSIP();
+</script>
+
+</body>
+</html>

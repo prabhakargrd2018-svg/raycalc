@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discount Calculator - RAYCALC</title>
+<meta name="description" content="Calculate discount amount, savings and final sale price with the free RAYCALC Discount Calculator.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 40px;border-bottom:1px solid #eee}
+header a{color:#236b98;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:760px;margin:60px auto;padding:40px;background:white;border-radius:16px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:34px;margin-bottom:18px}
+.description{color:#687586;font-size:18px;line-height:1.5;margin-bottom:30px}
+label{display:block;font-weight:bold;margin:20px 0 10px}
+input{width:100%;padding:15px;border:1px solid #ccc;border-radius:10px;font-size:17px}
+button{width:100%;padding:17px;margin-top:28px;background:#21678f;color:white;border:0;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
+button:hover{background:#174e70}
+.result{display:none;margin-top:28px;padding:25px;background:#eaf6fd;border-radius:12px}
+.result h2{margin-bottom:18px}
+.result p{margin:13px 0;color:#526477;font-size:17px}
+.result strong{color:#21678f}
+@media(max-width:600px){.container{margin:25px 15px;padding:25px}h1{font-size:28px}header{padding:18px 20px}}
+</style>
+</head>
+<body>
+
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>Discount Calculator</h1>
+<p class="description">Calculate your discount, savings and final price instantly.</p>
+
+<label for="price">Original Price (₹)</label>
+<input type="number" id="price" min="0" step="any" value="1000">
+
+<label for="discount">Discount Percentage (%)</label>
+<input type="number" id="discount" min="0" max="100" step="any" value="20">
+
+<button onclick="calculateDiscount()">Calculate Discount</button>
+
+<section class="result" id="result" aria-live="polite">
+<h2>Your Discount Details</h2>
+<p>Original Price: <strong id="original"></strong></p>
+<p>Discount Amount: <strong id="saving"></strong></p>
+<p>Final Price: <strong id="final"></strong></p>
+<p>Discount: <strong id="discountText"></strong></p>
+</section>
+</main>
+
+<script>
+function calculateDiscount(){
+    const priceInput = document.getElementById("price").value;
+    const discountInput = document.getElementById("discount").value;
+    const price = Number(priceInput);
+    const discount = Number(discountInput);
+
+    if(priceInput.trim()==="" || discountInput.trim()==="" ||
+       !Number.isFinite(price) || !Number.isFinite(discount) ||
+       price < 0 || discount < 0 || discount > 100){
+        alert("Enter a valid price and discount between 0 and 100.");
+        return;
+    }
+
+    const saving = price * discount / 100;
+    const finalPrice = price - saving;
+
+    const money = value => "₹" + value.toLocaleString("en-IN",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+
+    document.getElementById("original").textContent = money(price);
+    document.getElementById("saving").textContent = money(saving);
+    document.getElementById("final").textContent = money(finalPrice);
+    document.getElementById("discountText").textContent = discount + "%";
+
+    document.getElementById("result").style.display = "block";
+}
+calculateDiscount();
+</script>
+</body>
+</html>

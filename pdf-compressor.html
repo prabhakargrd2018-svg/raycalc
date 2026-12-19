@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PDF Compressor - RAYCALC</title>
+<meta name="description" content="Compress PDF files online for free. Reduce PDF file size with RAYCALC.">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
+header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:800px;margin:45px auto;padding:30px;background:white;border-radius:15px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:30px;margin-bottom:12px}
+.description{color:#687586;line-height:1.6;margin-bottom:25px}
+.upload{display:block;padding:35px 15px;text-align:center;border:2px dashed #8aafc7;border-radius:12px;background:#f7fbfe;cursor:pointer}
+.upload strong{display:block;color:#21678f;font-size:18px;margin-bottom:8px}
+.upload span{color:#687586;font-size:14px}
+.upload input{display:none}
+.quality{margin-top:25px}
+label{display:block;font-weight:bold;margin-bottom:12px}
+select{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white}
+.file-info{margin-top:20px;padding:15px;background:#f5f8fa;border-radius:9px;display:none;overflow-wrap:anywhere}
+button{border:0;border-radius:8px;background:#21678f;color:white;padding:15px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+#compressBtn{width:100%;margin-top:25px;font-size:17px}
+.status{margin-top:18px;text-align:center;color:#21678f;font-weight:bold;line-height:1.5}
+.result{display:none;margin-top:25px;padding:22px;background:#eaf6fd;border-radius:12px}
+.result p{margin:12px 0;color:#526477}
+.result strong{color:#21678f}
+#downloadBtn{width:100%;margin-top:15px;background:#16845b}
+.note{font-size:13px;color:#687586;margin-top:20px;line-height:1.6}
+@media(max-width:600px){.container{margin:20px 12px;padding:20px}h1{font-size:25px}}
+</style>
+</head>
+
+<body>
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>PDF Compressor</h1>
+<p class="description">Reduce PDF file size by compressing its pages directly in your browser.</p>
+
+<label class="upload">
+<strong>+ Select PDF File</strong>
+<span>Choose a PDF document from your device</span>
+<input type="file" id="pdfFile" accept="application/pdf,.pdf">
+</label>
+
+<div class="file-info" id="fileInfo"></div>
+
+<div class="quality">
+<label for="quality">Compression Quality</label>
+<select id="quality">
+<option value="0.85">High Quality - Larger File</option>
+<option value="0.65" selected>Medium Quality - Balanced</option>
+<option value="0.40">Strong Compression - Smaller File</option>
+</select>
+</div>
+
+<button id="compressBtn" disabled>Compress PDF</button>
+
+<p class="status" id="status" aria-live="polite"></p>
+
+<section class="result" id="result">
+<h2>Compression Complete!</h2>
+<p>Original Size: <strong id="originalSize"></strong></p>
+<p>Compressed Size: <strong id="newSize"></strong></p>
+<p>Size Reduction: <strong id="reduction"></strong></p>
+<button id="downloadBtn">Download Compressed PDF</button>
+</section>
+
+<p class="note">
+Note: This tool converts PDF pages into compressed images. Text may no longer be selectable or searchable. Very large PDFs may require more device memory.
+</p>
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const fileInput=document.getElementById("pdfFile");
+const compressBtn=document.getElementById("compressBtn");
+const statusText=document.getElementById("status");
+const result=document.getElementById("result");
+
+let selectedFile=null;
+let compressedBlob=null;
+let downloadUrl=null;
+
+function formatSize(bytes){
+    if(bytes<1024)return bytes+" B";
+    if(bytes<1024*1024)return (bytes/1024).toFixed(2)+" KB";
+    return (bytes/1024/1024).toFixed(2)+" MB";
+}
+
+fileInput.addEventListener("change",()=>{
+    const file=fileInput.files[0];
+
+    if(!file)return;
+
+    if(file.type!=="application/pdf" &&
+       !file.name.toLowerCase().endsWith(".pdf")){
+        alert("Please select a valid PDF file.");
+        fileInput.value="";
+        return;
+    }
+
+    selectedFile=file;
+    compressedBlob=null;
+
+    if(downloadUrl){
+        URL.revokeObjectURL(downloadUrl);
+        downloadUrl=null;
+    }
+
+    document.getElementById("fileInfo").style.display="block";
+    document.getElementById("fileInfo").textContent=
+        "Selected: "+file.name+" | Size: "+formatSize(file.size);
+
+    result.style.display="none";
+    statusText.textContent="";
+    compressBtn.disabled=false;
+});
+
+compressBtn.addEventListener("click",async()=>{
+    if(!selectedFile)return;
+
+    compressBtn.disabled=true;
+    result.style.display="none";
+
+    try{
+        statusText.textContent="Reading PDF...";
+
+        const quality=Number(document.getElementById("quality").value);
+        const buffer=await selectedFile.arrayBuffer();
+
+        const pdf=await pdfjsLib.getDocument({
+            data:new Uint8Array(buffer)
+        }).promise;
+
+        let outputPdf=null;
+
+        for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+
+            statusText.textContent=
+                "Compressing page "+pageNumber+" of "+pdf.numPages+"...";
+
+            const page=await pdf.getPage(pageNumber);
+
+            // Render at a moderate resolution to reduce file size.
+            const viewport=page.getViewport({scale:1.5});
+
+            const canvas=document.createElement("canvas");
+            const context=canvas.getContext("2d");
+
+            canvas.width=Math.ceil(viewport.width);
+            canvas.height=Math.ceil(viewport.height);
+
+            await page.render({
+                canvasContext:context,
+                viewport:viewport
+            }).promise;
+
+            const imageData=canvas.toDataURL("image/jpeg",quality);
+
+            const {jsPDF}=window.jspdf;
+
+            if(!outputPdf){
+                outputPdf=new jsPDF({
+                    orientation:viewport.width>viewport.height?"landscape":"portrait",
+                    unit:"pt",
+                    format:[viewport.width,viewport.height],
+                    compress:true
+                });
+            }else{
+                outputPdf.addPage(
+                    [viewport.width,viewport.height],
+                    viewport.width>viewport.height?"landscape":"portrait"
+                );
+            }
+
+            outputPdf.addImage(
+                imageData,
+                "JPEG",
+                0,
+                0,
+                viewport.width,
+                viewport.height,
+                undefined,
+                "FAST"
+            );
+
+            canvas.width=1;
+            canvas.height=1;
+        }
+
+        const blob=outputPdf.output("blob");
+
+        compressedBlob=blob;
+
+        if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+        downloadUrl=URL.createObjectURL(blob);
+
+        document.getElementById("originalSize").textContent=
+            formatSize(selectedFile.size);
+
+        document.getElementById("newSize").textContent=
+            formatSize(blob.size);
+
+        let saved=(1-blob.size/selectedFile.size)*100;
+
+        if(saved>0){
+            document.getElementById("reduction").textContent=
+                saved.toFixed(2)+"% smaller";
+        }else{
+            document.getElementById("reduction").textContent=
+                "No reduction - output is "+Math.abs(saved).toFixed(2)+"% larger";
+        }
+
+        result.style.display="block";
+        statusText.textContent="PDF processing completed!";
+
+    }catch(error){
+        console.error(error);
+        statusText.textContent=
+            "Could not process this PDF. Please try another file.";
+    }finally{
+        compressBtn.disabled=!selectedFile;
+    }
+});
+
+document.getElementById("downloadBtn").addEventListener("click",()=>{
+    if(!compressedBlob)return;
+
+    const link=document.createElement("a");
+    link.href=downloadUrl;
+    link.download="raycalc-compressed.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+});
+
+window.addEventListener("beforeunload",()=>{
+    if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+});
+</script>
+</body>
+</html>

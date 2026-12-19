@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo & Signature Resizer - RAYCALC</title>
+<meta name="description" content="Resize your photo and signature to required dimensions and file size online for free.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:800px;margin:30px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+.section{border:1px solid #ddd;border-radius:9px;padding:20px;margin-top:20px}
+label{display:block;font-weight:bold;margin-top:14px}
+input,select{width:100%;padding:11px;margin-top:7px;border:1px solid #ccc;border-radius:6px}
+button{width:100%;padding:13px;margin-top:18px;background:#1769e0;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.preview{text-align:center;margin-top:15px}
+.preview img{max-width:100%;max-height:220px;border:1px solid #ddd;border-radius:6px}
+.download{display:inline-block;padding:12px 18px;background:#16834a;color:white;text-decoration:none;border-radius:6px;margin-top:12px}
+.info{background:#edf5ff;padding:12px;border-radius:6px;margin-top:15px}
+footer{text-align:center;padding:20px;color:#666}
+</style>
+</head>
+<body>
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>Photo & Signature Resizer</h2>
+<p>Resize your photo or signature for online forms and applications.</p>
+
+<div class="section">
+<h3>Photo Resizer</h3>
+<label>Select Photo</label>
+<input type="file" id="photoFile" accept="image/*">
+
+<label>Preset</label>
+<select id="photoPreset">
+<option value="200,230">200 × 230 px</option>
+<option value="300,400">300 × 400 px</option>
+<option value="custom">Custom Dimensions</option>
+</select>
+
+<div id="photoCustom" style="display:none">
+<label>Width (px)</label>
+<input type="number" id="photoWidth" value="200">
+<label>Height (px)</label>
+<input type="number" id="photoHeight" value="230">
+</div>
+
+<label>Maximum File Size (KB)</label>
+<input type="number" id="photoSize" value="50" min="1" max="2048">
+<button onclick="processImage('photo')">Resize Photo</button>
+<div class="preview" id="photoPreview"></div>
+</div>
+
+<div class="section">
+<h3>Signature Resizer</h3>
+<label>Select Signature</label>
+<input type="file" id="signFile" accept="image/*">
+
+<label>Preset</label>
+<select id="signPreset">
+<option value="140,60">140 × 60 px</option>
+<option value="300,100">300 × 100 px</option>
+<option value="custom">Custom Dimensions</option>
+</select>
+
+<div id="signCustom" style="display:none">
+<label>Width (px)</label>
+<input type="number" id="signWidth" value="140">
+<label>Height (px)</label>
+<input type="number" id="signHeight" value="60">
+</div>
+
+<label>Maximum File Size (KB)</label>
+<input type="number" id="signSize" value="20" min="1" max="2048">
+<button onclick="processImage('sign')">Resize Signature</button>
+<div class="preview" id="signPreview"></div>
+</div>
+
+<div class="info">
+<strong>Note:</strong> Preset dimensions are examples. Always check the exact photo and signature specifications required by your application.
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script>
+document.getElementById("photoPreset").addEventListener("change",function(){
+    document.getElementById("photoCustom").style.display=this.value==="custom"?"block":"none";
+});
+document.getElementById("signPreset").addEventListener("change",function(){
+    document.getElementById("signCustom").style.display=this.value==="custom"?"block":"none";
+});
+
+async function processImage(type){
+    const isPhoto=type==="photo";
+    const fileInput=document.getElementById(isPhoto?"photoFile":"signFile");
+    const preset=document.getElementById(isPhoto?"photoPreset":"signPreset");
+    const sizeInput=document.getElementById(isPhoto?"photoSize":"signSize");
+    const preview=document.getElementById(isPhoto?"photoPreview":"signPreview");
+
+    const file=fileInput.files[0];
+    if(!file){alert("Please select an image.");return;}
+    if(!file.type.startsWith("image/")){alert("Invalid image file.");return;}
+
+    let width,height;
+    if(preset.value==="custom"){
+        width=Number(document.getElementById(isPhoto?"photoWidth":"signWidth").value);
+        height=Number(document.getElementById(isPhoto?"photoHeight":"signHeight").value);
+    }else{
+        [width,height]=preset.value.split(",").map(Number);
+    }
+
+    const maxKB=Number(sizeInput.value);
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>5000||height>5000){
+        alert("Enter valid dimensions between 1 and 5000 pixels.");return;
+    }
+    if(!Number.isFinite(maxKB)||maxKB<=0||maxKB>2048){
+        alert("Enter a valid maximum file size between 1 and 2048 KB.");return;
+    }
+
+    const img=new Image();
+    const objectURL=URL.createObjectURL(file);
+
+    img.onload=async()=>{
+        const canvas=document.createElement("canvas");
+        canvas.width=width;
+        canvas.height=height;
+        const ctx=canvas.getContext("2d");
+        ctx.fillStyle="#ffffff";
+        ctx.fillRect(0,0,width,height);
+        ctx.drawImage(img,0,0,width,height);
+        URL.revokeObjectURL(objectURL);
+
+        let quality=0.92;
+        let blob;
+        const limit=maxKB*1024;
+
+        do{
+            blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+            if(!blob)break;
+            if(blob.size<=limit)break;
+            quality-=0.07;
+        }while(quality>=0.1);
+
+        if(!blob||blob.size>limit){
+            preview.innerHTML="<p>Unable to reach the requested file size at these dimensions. Try a larger size limit or smaller dimensions.</p>";
+            return;
+        }
+
+        const url=URL.createObjectURL(blob);
+        preview.innerHTML=
+        `<p><b>Dimensions:</b> ${width} × ${height} px</p>
+        <p><b>File Size:</b> ${(blob.size/1024).toFixed(2)} KB</p>
+        <img src="${url}" alt="Resized image preview">
+        <br><a class="download" href="${url}" download="${type}-resized.jpg">Download ${isPhoto?"Photo":"Signature"}</a>`;
+    };
+
+    img.onerror=()=>{
+        URL.revokeObjectURL(objectURL);
+        alert("Could not read this image.");
+    };
+    img.src=objectURL;
+}
+</script>
+</body>
+</html>

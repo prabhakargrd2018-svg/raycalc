@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FD Calculator - RAYCALC</title>
+<meta name="description" content="Calculate fixed deposit maturity amount, interest earned and total returns with the free RAYCALC FD calculator.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:30px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+label{display:block;font-weight:bold;margin-top:16px}
+input,select{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{width:100%;padding:13px;margin-top:22px;background:#1769e0;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
+.box{background:#edf5ff;padding:15px;border-radius:8px;text-align:center}
+.box strong{display:block;font-size:19px;color:#1769e0;margin-top:8px;overflow-wrap:anywhere}
+.note{background:#fff7e6;padding:12px;border-radius:6px;margin-top:20px;font-size:14px}
+footer{text-align:center;padding:20px;color:#666}
+@media(max-width:500px){.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>Fixed Deposit Calculator</h2>
+<p>Calculate your FD maturity amount and interest earned.</p>
+
+<label>Deposit Amount (₹)</label>
+<input type="number" id="principal" placeholder="Example: 100000" min="1">
+
+<label>Annual Interest Rate (%)</label>
+<input type="number" id="rate" placeholder="Example: 7.5" min="0" step="0.01">
+
+<label>Deposit Period</label>
+<div style="display:flex;gap:10px">
+<input type="number" id="duration" placeholder="Example: 2" min="0" style="flex:1">
+<select id="unit" style="flex:1">
+<option value="1">Years</option>
+<option value="12">Months</option>
+</select>
+</div>
+
+<label>Interest Compounding Frequency</label>
+<select id="frequency">
+<option value="4">Quarterly</option>
+<option value="12">Monthly</option>
+<option value="2">Half-Yearly</option>
+<option value="1">Yearly</option>
+</select>
+
+<button onclick="calculateFD()">Calculate FD</button>
+
+<div class="results">
+<div class="box">Maturity Amount<strong id="maturity">₹0</strong></div>
+<div class="box">Interest Earned<strong id="interest">₹0</strong></div>
+<div class="box">Principal Amount<strong id="principalResult">₹0</strong></div>
+<div class="box">Deposit Period<strong id="periodResult">-</strong></div>
+</div>
+
+<div class="note">
+<strong>Note:</strong> This calculator uses the standard compound-interest formula. Actual bank FD returns may differ due to bank-specific rules, payout options, tax and rounding.
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script>
+function formatINR(value){
+    return value.toLocaleString("en-IN",{
+        style:"currency",
+        currency:"INR",
+        maximumFractionDigits:2
+    });
+}
+
+function calculateFD(){
+    const P=Number(document.getElementById("principal").value);
+    const annualRate=Number(document.getElementById("rate").value);
+    const duration=Number(document.getElementById("duration").value);
+    const unit=Number(document.getElementById("unit").value);
+    const frequency=Number(document.getElementById("frequency").value);
+
+    if(!Number.isFinite(P)||P<=0||
+       !Number.isFinite(annualRate)||annualRate<0||
+       !Number.isFinite(duration)||duration<=0){
+        alert("Please enter valid deposit amount, interest rate and period.");
+        return;
+    }
+
+    const years=(duration*unit)/12;
+    const periodicRate=annualRate/100/frequency;
+    const periods=years*frequency;
+
+    const maturity=P*Math.pow(1+periodicRate,periods);
+    const interest=maturity-P;
+
+    document.getElementById("maturity").textContent=formatINR(maturity);
+    document.getElementById("interest").textContent=formatINR(interest);
+    document.getElementById("principalResult").textContent=formatINR(P);
+    document.getElementById("periodResult").textContent=years+" year(s)";
+}
+</script>
+
+</body>
+</html>

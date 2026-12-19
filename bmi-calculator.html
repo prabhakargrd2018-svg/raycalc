@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator - RAYCALC</title>
+<meta name="description" content="Calculate your Body Mass Index (BMI) using your height and weight with RAYCALC's free BMI calculator.">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7fa;
+    color: #172033;
+}
+
+header {
+    background: white;
+    padding: 20px 40px;
+    border-bottom: 1px solid #eee;
+}
+
+header a {
+    color: #236b98;
+    text-decoration: none;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 760px;
+    margin: 70px auto;
+    padding: 40px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+}
+
+h1 {
+    font-size: 36px;
+    margin-bottom: 18px;
+}
+
+.description {
+    color: #687586;
+    font-size: 18px;
+    margin-bottom: 35px;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 22px 0 10px;
+}
+
+input, select {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 17px;
+    background: white;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    margin-top: 28px;
+    background: #21678f;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #174e70;
+}
+
+.result {
+    margin-top: 28px;
+    padding: 25px;
+    background: #eaf6fd;
+    border-radius: 12px;
+    display: none;
+}
+
+.result h2 {
+    margin-bottom: 20px;
+}
+
+.result p {
+    margin: 14px 0;
+    color: #526477;
+    font-size: 17px;
+}
+
+.result strong {
+    color: #21678f;
+}
+
+@media(max-width:600px) {
+    .container {
+        margin: 25px 15px;
+        padding: 25px;
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    header {
+        padding: 18px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">RAYCALC</a>
+</header>
+
+<div class="container">
+
+    <h1>BMI Calculator</h1>
+
+    <p class="description">
+        Calculate your Body Mass Index (BMI) using your height and weight.
+    </p>
+
+    <label>Weight (kg)</label>
+    <input type="number" id="weight" value="65" min="1" step="0.1">
+
+    <label>Height (cm)</label>
+    <input type="number" id="height" value="165" min="1" step="0.1">
+
+    <button onclick="calculateBMI()">Calculate BMI</button>
+
+    <div class="result" id="result">
+        <h2>Your BMI Details</h2>
+        <p>Your BMI: <strong id="bmi"></strong></p>
+        <p>Category: <strong id="category"></strong></p>
+        <p id="message"></p>
+    </div>
+
+</div>
+
+<script>
+function calculateBMI() {
+
+    const weight = Number(document.getElementById("weight").value);
+    const height = Number(document.getElementById("height").value);
+
+    if (
+        !Number.isFinite(weight) ||
+        !Number.isFinite(height) ||
+        weight <= 0 ||
+        height <= 0
+    ) {
+        alert("Please enter valid height and weight.");
+        return;
+    }
+
+    const heightInMetres = height / 100;
+    const bmiValue = weight / (heightInMetres * heightInMetres);
+
+    let category;
+    let message;
+
+    if (bmiValue < 18.5) {
+        category = "Underweight";
+        message = "Your BMI is below the standard healthy range.";
+    } else if (bmiValue < 25) {
+        category = "Normal weight";
+        message = "Your BMI is within the standard healthy range.";
+    } else if (bmiValue < 30) {
+        category = "Overweight";
+        message = "Your BMI is above the standard healthy range.";
+    } else {
+        category = "Obesity";
+        message = "Your BMI is in the obesity range.";
+    }
+
+    document.getElementById("bmi").textContent = bmiValue.toFixed(1);
+    document.getElementById("category").textContent = category;
+    document.getElementById("message").textContent = message;
+    document.getElementById("result").style.display = "block";
+}
+
+calculateBMI();
+</script>
+
+</body>
+</html>

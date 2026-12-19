@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator - RAYCALC</title>
+<meta name="description" content="Calculate your exact age in years, months and days. Free online age calculator by RAYCALC.">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+header {
+  background: white;
+  padding: 20px 8%;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.logo {
+  color: #2675aa;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 650px;
+  margin: 55px auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #0000000d;
+}
+
+h1 { margin-top: 0; }
+
+p { color: #64748b; line-height: 1.5; }
+
+label {
+  display: block;
+  margin: 25px 0 8px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #2675aa;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { background: #195b89; }
+
+#result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: #edf6ff;
+  border-radius: 10px;
+}
+
+.age {
+  font-size: 25px;
+  font-weight: bold;
+  color: #176ba3;
+  margin: 12px 0;
+}
+
+.error {
+  color: #c62828;
+  margin-top: 15px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">RAYCALC</div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Age Calculator</h1>
+    <p>Calculate your exact age in years, months and days.</p>
+
+    <label for="dob">Enter your date of birth</label>
+    <input type="date" id="dob">
+
+    <button onclick="calculateAge()">Calculate Age</button>
+
+    <div id="error" class="error"></div>
+
+    <div id="result">
+      <h2>Your Exact Age</h2>
+      <div class="age" id="age"></div>
+      <p id="totalDays"></p>
+      <p id="nextBirthday"></p>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 RAYCALC. All Rights Reserved.</footer>
+
+<script>
+function calculateAge() {
+  const dobValue = document.getElementById("dob").value;
+  const error = document.getElementById("error");
+  const result = document.getElementById("result");
+
+  error.textContent = "";
+  result.style.display = "none";
+
+  if (!dobValue) {
+    error.textContent = "Please enter your date of birth.";
+    return;
+  }
+
+  const [year, month, day] = dobValue.split("-").map(Number);
+  const birth = new Date(year, month - 1, day);
+  const today = new Date();
+
+  today.setHours(0, 0, 0, 0);
+
+  if (birth > today) {
+    error.textContent = "Date of birth cannot be in the future.";
+    return;
+  }
+
+  let years = today.getFullYear() - year;
+  let months = today.getMonth() + 1 - month;
+  let days = today.getDate() - day;
+
+  if (days < 0) {
+    months--;
+    const previousMonthDays = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      0
+    ).getDate();
+    days += previousMonthDays;
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  const millisecondsPerDay = 86400000;
+  const totalDays = Math.floor((today - birth) / millisecondsPerDay);
+
+  let nextYear = today.getFullYear();
+  let next = new Date(nextYear, month - 1, day);
+
+  if (next <= today) {
+    nextYear++;
+    next = new Date(nextYear, month - 1, day);
+  }
+
+  // Handle birthdays on February 29 in non-leap years.
+  if (month === 2 && day === 29 &&
+      next.getMonth() !== 1) {
+    next = new Date(nextYear, 2, 0);
+  }
+
+  const daysLeft = Math.round((next - today) / millisecondsPerDay);
+
+  document.getElementById("age").textContent =
+    `${years} Years, ${months} Months, ${days} Days`;
+
+  document.getElementById("totalDays").textContent =
+    `Total days lived: ${totalDays.toLocaleString("en-IN")} days`;
+
+  document.getElementById("nextBirthday").textContent =
+    daysLeft === 0
+      ? "Happy Birthday! 🎂"
+      : `Days until your next birthday: ${daysLeft}`;
+
+  result.style.display = "block";
+}
+</script>
+
+</body>
+</html>

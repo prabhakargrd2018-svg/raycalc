@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Percentage Calculator - RAYCALC</title>
+<meta name="description" content="Calculate percentage, percentage increase and decrease easily with the free RAYCALC Percentage Calculator.">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f7fa;
+    color: #172033;
+}
+
+header {
+    background: white;
+    padding: 20px 40px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+header a {
+    color: #246b98;
+    font-size: 28px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 760px;
+    margin: 65px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 34px;
+}
+
+.subtitle {
+    color: #667085;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.calculation {
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-top: 22px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cfd5dc;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #21658e;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #174d70;
+}
+
+.result {
+    display: none;
+    margin-top: 15px;
+    padding: 18px;
+    background: #eaf6fd;
+    border-radius: 9px;
+    color: #21658e;
+    font-size: 22px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width:600px) {
+    .container {
+        margin: 25px 15px;
+        padding: 23px;
+    }
+
+    header {
+        padding: 18px 20px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">RAYCALC</a>
+</header>
+
+<main class="container">
+
+<h1>Percentage Calculator</h1>
+
+<p class="subtitle">
+Calculate percentages, percentage increase and decrease quickly and accurately.
+</p>
+
+<div class="calculation">
+    <h2>1. What is X% of Y?</h2>
+
+    <label for="percent1">Percentage (%)</label>
+    <input type="number" id="percent1" placeholder="Enter percentage">
+
+    <label for="number1">Number</label>
+    <input type="number" id="number1" placeholder="Enter number">
+
+    <button onclick="calculatePart()">Calculate</button>
+
+    <div class="result" id="result1" aria-live="polite"></div>
+</div>
+
+<div class="calculation">
+    <h2>2. X is what percentage of Y?</h2>
+
+    <label for="number2">X Value</label>
+    <input type="number" id="number2" placeholder="Enter X">
+
+    <label for="number3">Y Value</label>
+    <input type="number" id="number3" placeholder="Enter Y">
+
+    <button onclick="calculatePercent()">Calculate</button>
+
+    <div class="result" id="result2" aria-live="polite"></div>
+</div>
+
+<div class="calculation">
+    <h2>3. Percentage Increase or Decrease</h2>
+
+    <label for="oldValue">Original Value</label>
+    <input type="number" id="oldValue" placeholder="Enter original value">
+
+    <label for="newValue">New Value</label>
+    <input type="number" id="newValue" placeholder="Enter new value">
+
+    <button onclick="calculateChange()">Calculate</button>
+
+    <div class="result" id="result3" aria-live="polite"></div>
+</div>
+
+</main>
+
+<script>
+function getNumber(id) {
+    return Number(document.getElementById(id).value);
+}
+
+function showResult(id, message) {
+    const box = document.getElementById(id);
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function format(value) {
+    return value.toLocaleString("en-IN", {
+        maximumFractionDigits: 4
+    });
+}
+
+function calculatePart() {
+    const p = getNumber("percent1");
+    const n = getNumber("number1");
+
+    if (!document.getElementById("percent1").value ||
+        !document.getElementById("number1").value ||
+        !Number.isFinite(p) || !Number.isFinite(n)) {
+        alert("Please enter valid numbers.");
+        return;
+    }
+
+    showResult("result1",
+        format(p) + "% of " + format(n) + " = " + format(p / 100 * n)
+    );
+}
+
+function calculatePercent() {
+    const x = getNumber("number2");
+    const y = getNumber("number3");
+
+    if (!document.getElementById("number2").value ||
+        !document.getElementById("number3").value ||
+        !Number.isFinite(x) || !Number.isFinite(y) || y === 0) {
+        alert("Enter valid numbers. Y cannot be zero.");
+        return;
+    }
+
+    showResult("result2",
+        format(x) + " is " + format(x / y * 100) + "% of " + format(y)
+    );
+}
+
+function calculateChange() {
+    const oldVal = getNumber("oldValue");
+    const newVal = getNumber("newValue");
+
+    if (!document.getElementById("oldValue").value ||
+        !document.getElementById("newValue").value ||
+        !Number.isFinite(oldVal) || !Number.isFinite(newVal) ||
+        oldVal === 0) {
+        alert("Enter valid values. Original value cannot be zero.");
+        return;
+    }
+
+    const change = ((newVal - oldVal) / Math.abs(oldVal)) * 100;
+
+    let message;
+
+    if (change > 0) {
+        message = "Increase: " + format(change) + "%";
+    } else if (change < 0) {
+        message = "Decrease: " + format(Math.abs(change)) + "%";
+    } else {
+        message = "No Change: 0%";
+    }
+
+    showResult("result3", message);
+}
+</script>
+
+</body>
+</html>

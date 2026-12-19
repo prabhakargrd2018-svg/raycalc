@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumpsum Calculator - RAYCALC</title>
+<meta name="description" content="Calculate estimated future value and returns on a one-time lumpsum investment.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:30px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+label{display:block;font-weight:bold;margin-top:16px}
+input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{width:100%;padding:13px;margin-top:22px;background:#1769e0;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
+.box{background:#edf5ff;padding:15px;border-radius:8px;text-align:center}
+.box strong{display:block;font-size:19px;color:#1769e0;margin-top:8px;overflow-wrap:anywhere}
+.note{background:#fff7e6;padding:12px;border-radius:6px;margin-top:20px;font-size:14px}
+footer{text-align:center;padding:20px;color:#666}
+@media(max-width:500px){.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>Lumpsum Calculator</h2>
+<p>Estimate the future value of a one-time investment.</p>
+
+<label>Investment Amount (₹)</label>
+<input type="number" id="amount" placeholder="Example: 100000" min="1">
+
+<label>Expected Annual Return (%)</label>
+<input type="number" id="rate" placeholder="Example: 12" min="0" step="0.01">
+
+<label>Investment Period (Years)</label>
+<input type="number" id="years" placeholder="Example: 10" min="0.1" step="0.1">
+
+<button onclick="calculateLumpsum()">Calculate Returns</button>
+
+<div class="results">
+<div class="box">Invested Amount<strong id="invested">₹0</strong></div>
+<div class="box">Estimated Returns<strong id="returns">₹0</strong></div>
+<div class="box">Future Value<strong id="future">₹0</strong></div>
+<div class="box">Investment Period<strong id="period">-</strong></div>
+</div>
+
+<div class="note">
+<strong>Note:</strong> Calculation uses compound growth with annual compounding. Actual investment returns are market-linked and not guaranteed.
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script>
+function formatINR(value){
+    return value.toLocaleString("en-IN",{
+        style:"currency",
+        currency:"INR",
+        maximumFractionDigits:2
+    });
+}
+
+function calculateLumpsum(){
+    const P=Number(document.getElementById("amount").value);
+    const rate=Number(document.getElementById("rate").value);
+    const years=Number(document.getElementById("years").value);
+
+    if(!Number.isFinite(P)||P<=0||
+       !Number.isFinite(rate)||rate<0||
+       !Number.isFinite(years)||years<=0){
+        alert("Please enter valid investment amount, return rate and period.");
+        return;
+    }
+
+    const future=P*Math.pow(1+rate/100,years);
+    const profit=future-P;
+
+    document.getElementById("invested").textContent=formatINR(P);
+    document.getElementById("returns").textContent=formatINR(profit);
+    document.getElementById("future").textContent=formatINR(future);
+    document.getElementById("period").textContent=years+" years";
+}
+</script>
+
+</body>
+</html>

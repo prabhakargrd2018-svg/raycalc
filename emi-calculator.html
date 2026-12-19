@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator - RAYCALC</title>
+<meta name="description" content="Calculate your monthly loan EMI, total interest and total repayment with the free RAYCALC EMI Calculator.">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f7fa;
+    color: #172033;
+}
+
+header {
+    background: white;
+    padding: 20px 40px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+header a {
+    color: #246b98;
+    font-size: 28px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 760px;
+    margin: 65px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+}
+
+h1 { margin-top: 0; font-size: 34px; }
+
+.subtitle {
+    color: #667085;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 20px 0 9px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cfd5dc;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 9px;
+    background: #21658e;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover { background: #174d70; }
+
+.result {
+    display: none;
+    margin-top: 28px;
+    padding: 25px;
+    background: #eaf6fd;
+    border-radius: 12px;
+}
+
+.result h2 { margin-top: 0; }
+
+.emi {
+    color: #21658e;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.result p {
+    color: #475467;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.note {
+    color: #667085;
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+@media(max-width:600px) {
+    .container { margin: 25px 15px; padding: 23px; }
+    header { padding: 18px 20px; }
+    h1 { font-size: 28px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">RAYCALC</a>
+</header>
+
+<main class="container">
+    <h1>EMI Calculator</h1>
+
+    <p class="subtitle">
+        Calculate your monthly loan EMI, total interest and total repayment easily.
+    </p>
+
+    <label for="amount">Loan Amount (₹)</label>
+    <input type="number" id="amount" value="1000000" min="1" placeholder="Enter loan amount">
+
+    <label for="rate">Annual Interest Rate (%)</label>
+    <input type="number" id="rate" value="9" min="0" step="0.01" placeholder="Enter interest rate">
+
+    <label for="years">Loan Tenure (Years)</label>
+    <input type="number" id="years" value="5" min="0.01" step="0.01" placeholder="Enter loan tenure">
+
+    <button onclick="calculateEMI()">Calculate EMI</button>
+
+    <section class="result" id="result" aria-live="polite">
+        <h2>Your Loan Details</h2>
+        <div class="emi" id="monthlyEMI">₹0</div>
+        <p id="interest"></p>
+        <p id="totalPayment"></p>
+        <p id="principal"></p>
+    </section>
+
+    <p class="note">
+        Note: This is an estimated EMI calculation. Actual loan terms may vary by lender.
+    </p>
+</main>
+
+<script>
+function calculateEMI() {
+    const amount = Number(document.getElementById("amount").value);
+    const annualRate = Number(document.getElementById("rate").value);
+    const years = Number(document.getElementById("years").value);
+
+    if (!Number.isFinite(amount) || !Number.isFinite(annualRate) ||
+        !Number.isFinite(years) || amount <= 0 || annualRate < 0 || years <= 0) {
+        alert("Please enter valid loan details.");
+        return;
+    }
+
+    const months = Math.round(years * 12);
+    const monthlyRate = annualRate / 12 / 100;
+
+    let emi;
+
+    if (monthlyRate === 0) {
+        emi = amount / months;
+    } else {
+        const factor = Math.pow(1 + monthlyRate, months);
+        emi = amount * monthlyRate * factor / (factor - 1);
+    }
+
+    const total = emi * months;
+    const totalInterest = total - amount;
+
+    const money = value => value.toLocaleString("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+    });
+
+    document.getElementById("monthlyEMI").textContent =
+        money(emi) + " / month";
+
+    document.getElementById("interest").textContent =
+        "Total Interest: " + money(totalInterest);
+
+    document.getElementById("totalPayment").textContent =
+        "Total Payment: " + money(total);
+
+    document.getElementById("principal").textContent =
+        "Loan Amount: " + money(amount);
+
+    document.getElementById("result").style.display = "block";
+}
+</script>
+
+</body>
+</html>

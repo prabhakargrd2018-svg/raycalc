@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Loan EMI Calculator - RAYCALC</title>
+<meta name="description" content="Calculate your home loan EMI, total interest and total repayment amount online for free with RAYCALC.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:35px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+label{display:block;margin-top:18px;font-weight:bold}
+input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+button{width:100%;padding:13px;margin-top:22px;background:#1769e0;color:white;border:0;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{background:#0d50b5}
+.result{display:none;margin-top:25px;background:#edf5ff;padding:20px;border-radius:8px}
+.result p{font-size:16px;margin:12px 0}
+.emi{font-size:25px!important;color:#1769e0;font-weight:bold}
+footer{text-align:center;padding:20px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>Home Loan EMI Calculator</h2>
+<p>Calculate your monthly home loan EMI, total interest and repayment amount.</p>
+
+<label>Loan Amount (₹)</label>
+<input type="number" id="loan" placeholder="Example: 3000000" min="1">
+
+<label>Annual Interest Rate (%)</label>
+<input type="number" id="rate" placeholder="Example: 8.5" min="0" step="0.01">
+
+<label>Loan Tenure (Years)</label>
+<input type="number" id="years" placeholder="Example: 20" min="1" max="50">
+
+<button onclick="calculateEMI()">Calculate Home Loan EMI</button>
+
+<div class="result" id="result">
+<h3>Loan Calculation Result</h3>
+<p>Monthly EMI:</p>
+<p class="emi" id="emi"></p>
+<p>Total Loan Amount: <b id="principal"></b></p>
+<p>Total Interest Payable: <b id="interest"></b></p>
+<p>Total Payment: <b id="total"></b></p>
+<p>Loan Tenure: <b id="tenure"></b></p>
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script>
+function formatCurrency(amount){
+    return "₹" + amount.toLocaleString("en-IN",{
+        maximumFractionDigits:2,
+        minimumFractionDigits:2
+    });
+}
+
+function calculateEMI(){
+    const P = Number(document.getElementById("loan").value);
+    const annualRate = Number(document.getElementById("rate").value);
+    const years = Number(document.getElementById("years").value);
+
+    if(!Number.isFinite(P) || P <= 0 ||
+       !Number.isFinite(annualRate) || annualRate < 0 ||
+       !Number.isFinite(years) || years <= 0 || years > 50){
+        alert("Please enter valid loan amount, interest rate and tenure (maximum 50 years).");
+        return;
+    }
+
+    const n = Math.round(years * 12);
+    const r = annualRate / 12 / 100;
+
+    let emi;
+
+    if(r === 0){
+        emi = P / n;
+    }else{
+        const factor = Math.pow(1+r,n);
+        emi = P * r * factor / (factor-1);
+    }
+
+    const totalPayment = emi * n;
+    const totalInterest = totalPayment - P;
+
+    document.getElementById("emi").textContent = formatCurrency(emi);
+    document.getElementById("principal").textContent = formatCurrency(P);
+    document.getElementById("interest").textContent = formatCurrency(totalInterest);
+    document.getElementById("total").textContent = formatCurrency(totalPayment);
+    document.getElementById("tenure").textContent = n + " Months (" + years + " Years)";
+
+    document.getElementById("result").style.display = "block";
+}
+</script>
+
+</body>
+</html>

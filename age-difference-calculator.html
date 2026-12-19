@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Difference Calculator - RAYCALC</title>
+<meta name="description" content="Calculate the exact age difference between two people in years, months and days.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
+header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:760px;margin:55px auto;padding:35px;background:white;border-radius:16px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:30px;margin-bottom:15px}
+.description{color:#687586;line-height:1.5;margin-bottom:25px}
+label{display:block;font-weight:bold;margin:20px 0 9px}
+input{width:100%;padding:14px;border:1px solid #ccc;border-radius:9px;font-size:16px}
+button{width:100%;padding:16px;margin-top:25px;background:#21678f;color:white;border:0;border-radius:9px;font-size:17px;font-weight:bold;cursor:pointer}
+button:hover{background:#174e70}
+.result{display:none;margin-top:25px;padding:22px;background:#eaf6fd;border-radius:12px}
+.result h2{margin-bottom:15px}
+.result p{margin:13px 0;color:#526477;font-size:16px}
+.result strong{color:#21678f}
+@media(max-width:600px){.container{margin:25px 15px;padding:23px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>Age Difference Calculator</h1>
+<p class="description">Find the exact age difference between two people.</p>
+
+<label for="date1">First Person Date of Birth</label>
+<input type="date" id="date1">
+
+<label for="date2">Second Person Date of Birth</label>
+<input type="date" id="date2">
+
+<button onclick="calculateDifference()">Calculate Age Difference</button>
+
+<section class="result" id="result" aria-live="polite">
+<h2>Age Difference</h2>
+<p>Older Person: <strong id="older"></strong></p>
+<p>Younger Person: <strong id="younger"></strong></p>
+<p>Difference: <strong id="difference"></strong></p>
+<p>Total Days: <strong id="days"></strong></p>
+</section>
+</main>
+
+<script>
+function calculateDifference(){
+    const first = document.getElementById("date1").value;
+    const second = document.getElementById("date2").value;
+
+    if(!first || !second){
+        alert("Please select both dates of birth.");
+        return;
+    }
+
+    function parseDate(value){
+        const [y,m,d] = value.split("-").map(Number);
+        return new Date(Date.UTC(y,m-1,d));
+    }
+
+    const a = parseDate(first);
+    const b = parseDate(second);
+    const today = new Date();
+    const todayUTC = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+
+    if(a.getTime()>todayUTC || b.getTime()>todayUTC){
+        alert("Date of birth cannot be in the future.");
+        return;
+    }
+
+    let olderDate = a<=b ? a : b;
+    let youngerDate = a<=b ? b : a;
+
+    let years = youngerDate.getUTCFullYear()-olderDate.getUTCFullYear();
+    let months = youngerDate.getUTCMonth()-olderDate.getUTCMonth();
+    let days = youngerDate.getUTCDate()-olderDate.getUTCDate();
+
+    if(days<0){
+        months--;
+        const previousMonth = new Date(Date.UTC(
+            youngerDate.getUTCFullYear(),
+            youngerDate.getUTCMonth(),
+            0
+        ));
+        days += previousMonth.getUTCDate();
+    }
+
+    if(months<0){
+        years--;
+        months+=12;
+    }
+
+    const totalDays = Math.round((youngerDate-olderDate)/86400000);
+
+    document.getElementById("older").textContent=olderDate.toLocaleDateString("en-IN",{timeZone:"UTC"});
+    document.getElementById("younger").textContent=youngerDate.toLocaleDateString("en-IN",{timeZone:"UTC"});
+    document.getElementById("difference").textContent=years+" Years, "+months+" Months, "+days+" Days";
+    document.getElementById("days").textContent=totalDays.toLocaleString("en-IN")+" days";
+    document.getElementById("result").style.display="block";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Compressor - RAYCALC</title>
+<meta name="description" content="Compress JPG, PNG and WebP images online for free. Reduce image file size with RAYCALC.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
+header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:850px;margin:45px auto;padding:30px;background:white;border-radius:15px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:30px;margin-bottom:12px}
+.description{color:#687586;line-height:1.6;margin-bottom:25px}
+.upload{display:block;padding:35px 15px;text-align:center;border:2px dashed #8aafc7;border-radius:12px;background:#f7fbfe;cursor:pointer}
+.upload strong{display:block;color:#21678f;font-size:18px;margin-bottom:8px}
+.upload span{color:#687586;font-size:14px}
+.upload input{display:none}
+.quality{margin-top:25px}
+label{display:block;font-weight:bold;margin-bottom:12px}
+input[type=range]{width:100%;accent-color:#21678f}
+#qualityValue{color:#21678f;font-weight:bold}
+.image-list{margin-top:25px}
+.image-item{padding:15px;margin-bottom:15px;border:1px solid #e0e6eb;border-radius:10px}
+.image-top{display:flex;gap:14px;align-items:center}
+.image-top img{width:75px;height:75px;object-fit:cover;border-radius:8px}
+.info{flex:1;min-width:0}
+.info strong{display:block;overflow-wrap:anywhere;font-size:14px}
+.info small{display:block;color:#687586;margin-top:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:7px;background:#21678f;color:white;padding:11px 15px;cursor:pointer;font-weight:bold}
+.remove{background:#d94b4b}
+button:disabled{opacity:.5;cursor:not-allowed}
+#compressBtn{width:100%;padding:16px;margin-top:25px;font-size:17px}
+.status{margin-top:18px;text-align:center;color:#21678f;font-weight:bold}
+.empty{text-align:center;color:#8793a0;padding:18px}
+@media(max-width:600px){.container{margin:20px 12px;padding:20px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>Image Compressor</h1>
+<p class="description">Reduce image file size while maintaining good visual quality. Compress images directly in your browser.</p>
+
+<label class="upload">
+<strong>+ Select Images</strong>
+<span>Upload JPG, PNG or WebP images</span>
+<input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
+</label>
+
+<div class="quality">
+<label for="quality">Compression Quality: <span id="qualityValue">70%</span></label>
+<input type="range" id="quality" min="10" max="100" value="70">
+</div>
+
+<div class="image-list" id="imageList">
+<p class="empty">No images selected yet.</p>
+</div>
+
+<button id="compressBtn" disabled>Compress Images</button>
+<p class="status" id="status" aria-live="polite"></p>
+</main>
+
+<script>
+const fileInput=document.getElementById("files");
+const qualityInput=document.getElementById("quality");
+const qualityValue=document.getElementById("qualityValue");
+const imageList=document.getElementById("imageList");
+const compressBtn=document.getElementById("compressBtn");
+const statusText=document.getElementById("status");
+
+let images=[];
+
+qualityInput.addEventListener("input",()=>{
+    qualityValue.textContent=qualityInput.value+"%";
+});
+
+fileInput.addEventListener("change",()=>{
+    Array.from(fileInput.files).forEach(file=>{
+        if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+            alert("Unsupported image: "+file.name);
+            return;
+        }
+        images.push({file,preview:URL.createObjectURL(file)});
+    });
+    fileInput.value="";
+    renderImages();
+});
+
+function renderImages(){
+    imageList.innerHTML="";
+
+    if(images.length===0){
+        imageList.innerHTML='<p class="empty">No images selected yet.</p>';
+    }
+
+    images.forEach((item,index)=>{
+        const card=document.createElement("div");
+        card.className="image-item";
+
+        const top=document.createElement("div");
+        top.className="image-top";
+
+        const img=document.createElement("img");
+        img.src=item.preview;
+        img.alt=item.file.name;
+
+        const info=document.createElement("div");
+        info.className="info";
+
+        const name=document.createElement("strong");
+        name.textContent=item.file.name;
+
+        const size=document.createElement("small");
+        size.textContent="Original: "+formatSize(item.file.size);
+
+        info.append(name,size);
+        top.append(img,info);
+
+        const actions=document.createElement("div");
+        actions.className="actions";
+
+        const remove=document.createElement("button");
+        remove.className="remove";
+        remove.textContent="Remove";
+        remove.onclick=()=>{
+            URL.revokeObjectURL(item.preview);
+            images.splice(index,1);
+            renderImages();
+        };
+
+        actions.append(remove);
+        card.append(top,actions);
+
+        if(item.result){
+            const result=document.createElement("div");
+            result.className="actions";
+
+            const download=document.createElement("a");
+            download.href=item.result.url;
+            download.download=item.result.name;
+            download.textContent="Download Compressed Image";
+            download.style.cssText="background:#16845b;color:white;padding:11px 15px;border-radius:7px;text-decoration:none;font-size:14px;font-weight:bold";
+
+            const detail=document.createElement("small");
+            detail.textContent="New size: "+formatSize(item.result.blob.size)+" | "+item.result.type.toUpperCase();
+
+            result.append(download,detail);
+            card.append(result);
+        }
+
+        imageList.append(card);
+    });
+
+    compressBtn.disabled=images.length===0;
+}
+
+function formatSize(bytes){
+    if(bytes<1024)return bytes+" B";
+    if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+    return (bytes/1024/1024).toFixed(2)+" MB";
+}
+
+function loadImage(file){
+    return new Promise((resolve,reject)=>{
+        const url=URL.createObjectURL(file);
+        const img=new Image();
+        img.onload=()=>{
+            URL.revokeObjectURL(url);
+            resolve(img);
+        };
+        img.onerror=()=>{
+            URL.revokeObjectURL(url);
+            reject(new Error("Image could not be opened"));
+        };
+        img.src=url;
+    });
+}
+
+function canvasToBlob(canvas,type,quality){
+    return new Promise((resolve,reject)=>{
+        canvas.toBlob(blob=>{
+            if(blob)resolve(blob);
+            else reject(new Error("Compression failed"));
+        },type,quality);
+    });
+}
+
+compressBtn.addEventListener("click",async()=>{
+    compressBtn.disabled=true;
+    statusText.textContent="Compressing images...";
+
+    try{
+        const quality=Number(qualityInput.value)/100;
+
+        for(const item of images){
+            const img=await loadImage(item.file);
+
+            const canvas=document.createElement("canvas");
+            canvas.width=img.naturalWidth;
+            canvas.height=img.naturalHeight;
+
+            const ctx=canvas.getContext("2d");
+            ctx.drawImage(img,0,0);
+
+            // JPEG output supports adjustable quality.
+            // PNG input is converted to JPEG to reduce file size.
+            const blob=await canvasToBlob(canvas,"image/jpeg",quality);
+
+            if(item.result)URL.revokeObjectURL(item.result.url);
+
+            item.result={
+                blob,
+                url:URL.createObjectURL(blob),
+                name:item.file.name.replace(/\.[^.]+$/,"")+"_compressed.jpg",
+                type:"image/jpeg"
+            };
+        }
+
+        renderImages();
+        statusText.textContent="All images compressed successfully!";
+    }catch(error){
+        statusText.textContent="Compression failed. Please try again.";
+    }finally{
+        compressBtn.disabled=images.length===0;
+    }
+});
+
+renderImages();
+</script>
+
+</body>
+</html>

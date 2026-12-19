@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator - RAYCALC</title>
+<meta name="description" content="Generate free QR codes for text, website URLs, Wi-Fi and contact details. Download QR codes as PNG.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:30px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+label{display:block;font-weight:bold;margin-top:16px}
+input,select,textarea{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+textarea{height:100px;resize:vertical}
+button{width:100%;padding:13px;margin-top:20px;background:#1769e0;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+button:hover{background:#0d50b5}
+.qr-result{text-align:center;margin-top:25px}
+#qrcode{display:inline-block;padding:15px;background:white;border:1px solid #ddd;border-radius:8px;min-height:50px}
+#qrcode img,#qrcode canvas{max-width:100%;height:auto}
+.download{display:inline-block;background:#16834a;color:white;padding:12px 20px;text-decoration:none;border-radius:6px;margin-top:15px}
+.note{background:#edf5ff;padding:12px;border-radius:6px;margin-top:20px}
+footer{text-align:center;padding:20px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>QR Code Generator</h2>
+<p>Create QR codes for websites, text, Wi-Fi and contact details.</p>
+
+<label>QR Code Type</label>
+<select id="type" onchange="changeType()">
+<option value="text">Text / Website URL</option>
+<option value="wifi">Wi-Fi Details</option>
+<option value="contact">Contact Details</option>
+</select>
+
+<div id="textFields">
+<label>Enter Text or Website URL</label>
+<textarea id="text" placeholder="Enter your text or https://example.com"></textarea>
+</div>
+
+<div id="wifiFields" style="display:none">
+<label>Wi-Fi Network Name (SSID)</label>
+<input id="ssid" placeholder="Enter Wi-Fi name">
+<label>Wi-Fi Password</label>
+<input id="wifiPassword" placeholder="Enter Wi-Fi password">
+<label>Security Type</label>
+<select id="security">
+<option value="WPA">WPA/WPA2</option>
+<option value="WEP">WEP</option>
+<option value="nopass">No Password</option>
+</select>
+</div>
+
+<div id="contactFields" style="display:none">
+<label>Name</label>
+<input id="name" placeholder="Enter name">
+<label>Phone Number</label>
+<input id="phone" placeholder="Enter phone number">
+<label>Email</label>
+<input id="email" type="email" placeholder="Enter email">
+</div>
+
+<label>QR Code Size</label>
+<select id="size">
+<option value="200">200 × 200 px</option>
+<option value="300" selected>300 × 300 px</option>
+<option value="400">400 × 400 px</option>
+<option value="500">500 × 500 px</option>
+</select>
+
+<button onclick="generateQR()">Generate QR Code</button>
+
+<div class="qr-result">
+<div id="qrcode"></div>
+<div id="downloadArea"></div>
+</div>
+
+<div class="note">
+<strong>Note:</strong> Scan your QR code with another device to verify that it contains the correct information before sharing.
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function changeType(){
+    const type=document.getElementById("type").value;
+    document.getElementById("textFields").style.display=type==="text"?"block":"none";
+    document.getElementById("wifiFields").style.display=type==="wifi"?"block":"none";
+    document.getElementById("contactFields").style.display=type==="contact"?"block":"none";
+}
+
+function escapeWifi(value){
+    return value.replace(/([\\;,:"])/g,"\\$1");
+}
+
+function generateQR(){
+    const type=document.getElementById("type").value;
+    const size=Number(document.getElementById("size").value);
+    let content="";
+
+    if(type==="text"){
+        content=document.getElementById("text").value.trim();
+    }
+
+    if(type==="wifi"){
+        const ssid=document.getElementById("ssid").value.trim();
+        const password=document.getElementById("wifiPassword").value;
+        const security=document.getElementById("security").value;
+
+        if(!ssid){
+            alert("Please enter Wi-Fi network name.");
+            return;
+        }
+
+        if(security!=="nopass"&&!password){
+            alert("Please enter Wi-Fi password.");
+            return;
+        }
+
+        content=`WIFI:T:${security};S:${escapeWifi(ssid)};P:${escapeWifi(password)};;`;
+    }
+
+    if(type==="contact"){
+        const name=document.getElementById("name").value.trim();
+        const phone=document.getElementById("phone").value.trim();
+        const email=document.getElementById("email").value.trim();
+
+        if(!name&&!phone&&!email){
+            alert("Please enter at least one contact detail.");
+            return;
+        }
+
+        content="BEGIN:VCARD\nVERSION:3.0\n";
+        if(name)content+=`FN:${name}\n`;
+        if(phone)content+=`TEL:${phone}\n`;
+        if(email)content+=`EMAIL:${email}\n`;
+        content+="END:VCARD";
+    }
+
+    if(!content){
+        alert("Please enter information to generate QR code.");
+        return;
+    }
+
+    const container=document.getElementById("qrcode");
+    const downloadArea=document.getElementById("downloadArea");
+    container.innerHTML="";
+    downloadArea.innerHTML="";
+
+    if(typeof QRCode==="undefined"){
+        alert("QR library could not load. Please check your internet connection.");
+        return;
+    }
+
+    new QRCode(container,{
+        text:content,
+        width:size,
+        height:size,
+        colorDark:"#000000",
+        colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.H
+    });
+
+    setTimeout(()=>{
+        const canvas=container.querySelector("canvas");
+        const img=container.querySelector("img");
+        let dataURL="";
+
+        if(canvas){
+            dataURL=canvas.toDataURL("image/png");
+        }else if(img){
+            dataURL=img.src;
+        }
+
+        if(dataURL){
+            const link=document.createElement("a");
+            link.href=dataURL;
+            link.download="raycalc-qr-code.png";
+            link.className="download";
+            link.textContent="Download QR Code PNG";
+            downloadArea.appendChild(link);
+        }
+    },200);
+}
+</script>
+
+</body>
+</html>

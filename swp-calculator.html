@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWP Calculator - RAYCALC</title>
+<meta name="description" content="Calculate your Systematic Withdrawal Plan (SWP), total withdrawals and estimated remaining investment value.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:30px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+label{display:block;font-weight:bold;margin-top:16px}
+input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{width:100%;padding:13px;margin-top:22px;background:#1769e0;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
+.box{background:#edf5ff;padding:15px;border-radius:8px;text-align:center}
+.box strong{display:block;font-size:19px;color:#1769e0;margin-top:8px;overflow-wrap:anywhere}
+.note{background:#fff7e6;padding:12px;border-radius:6px;margin-top:20px;font-size:14px}
+footer{text-align:center;padding:20px;color:#666}
+@media(max-width:500px){.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>SWP Calculator</h2>
+<p>Estimate how much money remains in your investment after regular withdrawals.</p>
+
+<label>Initial Investment (₹)</label>
+<input type="number" id="investment" placeholder="Example: 1000000" min="1">
+
+<label>Monthly Withdrawal (₹)</label>
+<input type="number" id="withdrawal" placeholder="Example: 10000" min="0">
+
+<label>Expected Annual Return (%)</label>
+<input type="number" id="rate" placeholder="Example: 8" min="0" step="0.01">
+
+<label>Withdrawal Period (Years)</label>
+<input type="number" id="years" placeholder="Example: 10" min="1" step="1">
+
+<button onclick="calculateSWP()">Calculate SWP</button>
+
+<div class="results">
+<div class="box">Initial Investment<strong id="initial">₹0</strong></div>
+<div class="box">Total Withdrawals<strong id="total">₹0</strong></div>
+<div class="box">Estimated Remaining Value<strong id="remaining">₹0</strong></div>
+<div class="box">Total Profit / Loss<strong id="profit">₹0</strong></div>
+</div>
+
+<div class="note">
+<strong>Note:</strong> This is an estimate assuming a constant monthly return and withdrawal at the end of each month. Actual mutual fund returns are market-linked and not guaranteed.
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script>
+function formatINR(value){
+    return value.toLocaleString("en-IN",{
+        style:"currency",
+        currency:"INR",
+        maximumFractionDigits:2
+    });
+}
+
+function calculateSWP(){
+    const P=Number(document.getElementById("investment").value);
+    const W=Number(document.getElementById("withdrawal").value);
+    const annualRate=Number(document.getElementById("rate").value);
+    const years=Number(document.getElementById("years").value);
+
+    if(!Number.isFinite(P)||P<=0||
+       !Number.isFinite(W)||W<0||
+       !Number.isFinite(annualRate)||annualRate<0||
+       !Number.isFinite(years)||years<=0){
+        alert("Please enter valid investment, withdrawal, return rate and period.");
+        return;
+    }
+
+    const months=Math.round(years*12);
+    const monthlyRate=Math.pow(1+annualRate/100,1/12)-1;
+    let balance=P;
+    let actualWithdrawals=0;
+    let completedMonths=0;
+
+    for(let i=0;i<months;i++){
+        balance*=1+monthlyRate;
+
+        if(balance<=0)break;
+
+        const amount=Math.min(W,balance);
+        balance-=amount;
+        actualWithdrawals+=amount;
+        completedMonths++;
+
+        if(balance<=0)break;
+    }
+
+    const totalValue=balance+actualWithdrawals;
+    const profit=totalValue-P;
+
+    document.getElementById("initial").textContent=formatINR(P);
+    document.getElementById("total").textContent=formatINR(actualWithdrawals);
+    document.getElementById("remaining").textContent=formatINR(balance);
+    document.getElementById("profit").textContent=(profit>=0?"+":"")+formatINR(profit);
+
+    if(completedMonths<months){
+        document.getElementById("remaining").textContent=
+            formatINR(balance)+" (fund exhausted)";
+    }
+}
+</script>
+
+</body>
+</html>

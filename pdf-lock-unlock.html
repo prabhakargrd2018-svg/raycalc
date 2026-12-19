@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Lock & Unlock - RAYCALC</title>
+<meta name="description" content="Lock your PDF with a password or unlock it using its existing password. Free and secure browser-based PDF tool.">
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:35px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+.section{border:1px solid #ddd;border-radius:9px;padding:20px;margin-top:22px}
+label{display:block;font-weight:bold;margin-top:15px}
+input{width:100%;padding:12px;margin-top:8px;border:1px solid #ccc;border-radius:6px}
+button{width:100%;padding:13px;margin-top:18px;background:#1769e0;color:white;border:0;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{background:#888;cursor:not-allowed}
+#status{text-align:center;margin-top:20px;font-weight:bold}
+footer{text-align:center;padding:20px;color:#666}
+</style>
+</head>
+
+<body>
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>PDF Lock & Unlock</h2>
+<p>Protect your PDF with a password or remove its password using the correct existing password.</p>
+
+<div class="section">
+<h3>🔒 Lock PDF</h3>
+<label>Select PDF</label>
+<input type="file" id="lockFile" accept=".pdf,application/pdf">
+
+<label>Create Password</label>
+<input type="password" id="lockPassword" placeholder="Enter new password">
+
+<button id="lockButton">Lock PDF & Download</button>
+</div>
+
+<div class="section">
+<h3>🔓 Unlock PDF</h3>
+<label>Select Password-Protected PDF</label>
+<input type="file" id="unlockFile" accept=".pdf,application/pdf">
+
+<label>Existing PDF Password</label>
+<input type="password" id="unlockPassword" placeholder="Enter existing password">
+
+<button id="unlockButton">Unlock PDF & Download</button>
+</div>
+
+<p id="status">Select a PDF to get started.</p>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script type="module" src="/pdf-lock-unlock.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Difference Calculator - RAYCALC</title>
+<meta name="description" content="Calculate the difference between two dates in days, weeks, months and years for free.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#172033}
+header{background:#1769e0;color:white;text-align:center;padding:22px}
+header a{color:white;text-decoration:none}
+.container{max-width:750px;margin:30px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 3px 15px #0001}
+h2{text-align:center}
+label{display:block;font-weight:bold;margin-top:16px}
+input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{width:100%;padding:13px;margin-top:22px;background:#1769e0;color:white;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
+.box{background:#edf5ff;padding:15px;border-radius:8px;text-align:center}
+.box strong{display:block;font-size:19px;color:#1769e0;margin-top:8px;overflow-wrap:anywhere}
+.note{background:#fff7e6;padding:12px;border-radius:6px;margin-top:20px;font-size:14px}
+footer{text-align:center;padding:20px;color:#666}
+@media(max-width:500px){.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RAYCALC</h1>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+<h2>Date Difference Calculator</h2>
+<p>Find the exact difference between two dates.</p>
+
+<label>Start Date</label>
+<input type="date" id="startDate">
+
+<label>End Date</label>
+<input type="date" id="endDate">
+
+<label style="font-weight:normal">
+<input type="checkbox" id="inclusive" style="width:auto;margin-right:7px">
+Include both start and end dates
+</label>
+
+<button onclick="calculateDifference()">Calculate Difference</button>
+
+<div class="results">
+<div class="box">Total Days<strong id="days">-</strong></div>
+<div class="box">Total Weeks<strong id="weeks">-</strong></div>
+<div class="box">Total Months (Approx.)<strong id="months">-</strong></div>
+<div class="box">Calendar Difference<strong id="calendar">-</strong></div>
+</div>
+
+<div class="note">
+<strong>Note:</strong> Total months are approximate (days ÷ 30.4375). Calendar difference shows completed years, months and days.
+</div>
+</div>
+
+<footer>© 2026 RAYCALC | Calculate Anything. Anytime. Anywhere.</footer>
+
+<script>
+function parseDate(value){
+    const parts=value.split("-").map(Number);
+    return new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+}
+
+function daysInMonth(year,month){
+    return new Date(Date.UTC(year,month+1,0)).getUTCDate();
+}
+
+function addMonthsClamped(date,months){
+    const year=date.getUTCFullYear();
+    const month=date.getUTCMonth()+months;
+    const targetYear=year+Math.floor(month/12);
+    const targetMonth=((month%12)+12)%12;
+    const day=Math.min(date.getUTCDate(),daysInMonth(targetYear,targetMonth));
+    return new Date(Date.UTC(targetYear,targetMonth,day));
+}
+
+function calendarDifference(start,end){
+    let years=end.getUTCFullYear()-start.getUTCFullYear();
+    let months=end.getUTCMonth()-start.getUTCMonth();
+    let days=end.getUTCDate()-start.getUTCDate();
+
+    if(days<0){
+        months--;
+        const previousMonth=addMonthsClamped(end,-1);
+        days=Math.round((end-previousMonth)/86400000);
+    }
+
+    if(months<0){
+        years--;
+        months+=12;
+    }
+
+    return `${years} year(s), ${months} month(s), ${days} day(s)`;
+}
+
+function calculateDifference(){
+    const startValue=document.getElementById("startDate").value;
+    const endValue=document.getElementById("endDate").value;
+    const inclusive=document.getElementById("inclusive").checked;
+
+    if(!startValue||!endValue){
+        alert("Please select both dates.");
+        return;
+    }
+
+    let start=parseDate(startValue);
+    let end=parseDate(endValue);
+
+    if(start>end){
+        [start,end]=[end,start];
+    }
+
+    let totalDays=Math.round((end-start)/86400000);
+    if(inclusive)totalDays+=1;
+
+    const totalWeeks=(totalDays/7).toFixed(2);
+    const approximateMonths=(totalDays/30.4375).toFixed(2);
+    const calendar=calendarDifference(start,end);
+
+    document.getElementById("days").textContent=totalDays.toLocaleString("en-IN");
+    document.getElementById("weeks").textContent=totalWeeks;
+    document.getElementById("months").textContent=approximateMonths;
+    document.getElementById("calendar").textContent=calendar;
+}
+</script>
+
+</body>
+</html>

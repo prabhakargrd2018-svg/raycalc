@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPG to PDF Converter - RAYCALC</title>
+<meta name="description" content="Convert multiple JPG images into one PDF file for free with RAYCALC.">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
+header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:850px;margin:45px auto;padding:30px;background:white;border-radius:15px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:30px;margin-bottom:12px}
+.description{color:#687586;line-height:1.6;margin-bottom:25px}
+.upload{display:block;padding:35px 15px;text-align:center;border:2px dashed #8aafc7;border-radius:12px;background:#f7fbfe;cursor:pointer}
+.upload input{display:none}
+.upload strong{display:block;color:#21678f;font-size:18px;margin-bottom:8px}
+.upload span{color:#687586;font-size:14px}
+#imageList{margin-top:25px}
+.image-item{display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:12px;border:1px solid #e0e6eb;border-radius:10px}
+.image-item img{width:65px;height:65px;object-fit:cover;border-radius:7px}
+.info{flex:1;min-width:0}
+.info strong{display:block;overflow-wrap:anywhere;font-size:14px}
+.info small{color:#687586}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{width:auto;margin:0;padding:8px 10px;font-size:13px}
+button{border:0;border-radius:7px;background:#21678f;color:white;padding:14px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+.remove{background:#d94b4b}
+#convert{width:100%;margin-top:22px;font-size:17px}
+#status{margin-top:18px;color:#21678f;text-align:center;font-weight:bold}
+.empty{text-align:center;color:#8793a0;padding:18px}
+@media(max-width:600px){
+.container{margin:20px 12px;padding:20px}
+.image-item{align-items:flex-start;flex-wrap:wrap}
+.actions{width:100%}
+h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>JPG to PDF Converter</h1>
+<p class="description">Convert your JPG images into a single PDF document quickly and easily. Your images are processed in your browser.</p>
+
+<label class="upload">
+<strong>+ Select JPG Images</strong>
+<span>Choose multiple JPG or JPEG files from your device</span>
+<input type="file" id="files" accept=".jpg,.jpeg,image/jpeg" multiple>
+</label>
+
+<div id="imageList">
+<p class="empty">No images selected yet.</p>
+</div>
+
+<button id="convert" disabled>Convert to PDF</button>
+<p id="status" aria-live="polite"></p>
+</main>
+
+<script>
+const fileInput=document.getElementById("files");
+const imageList=document.getElementById("imageList");
+const convertButton=document.getElementById("convert");
+const statusText=document.getElementById("status");
+
+let images=[];
+
+function renderImages(){
+    imageList.innerHTML="";
+
+    if(images.length===0){
+        imageList.innerHTML='<p class="empty">No images selected yet.</p>';
+    }
+
+    images.forEach((item,index)=>{
+        const row=document.createElement("div");
+        row.className="image-item";
+
+        const img=document.createElement("img");
+        img.src=item.url;
+        img.alt="Selected image "+(index+1);
+
+        const info=document.createElement("div");
+        info.className="info";
+
+        const name=document.createElement("strong");
+        name.textContent=item.file.name;
+
+        const size=document.createElement("small");
+        size.textContent=(item.file.size/1024).toFixed(1)+" KB";
+
+        info.append(name,size);
+
+        const actions=document.createElement("div");
+        actions.className="actions";
+
+        const up=document.createElement("button");
+        up.textContent="↑";
+        up.title="Move up";
+        up.disabled=index===0;
+        up.onclick=()=>moveImage(index,-1);
+
+        const down=document.createElement("button");
+        down.textContent="↓";
+        down.title="Move down";
+        down.disabled=index===images.length-1;
+        down.onclick=()=>moveImage(index,1);
+
+        const remove=document.createElement("button");
+        remove.textContent="Remove";
+        remove.className="remove";
+        remove.onclick=()=>removeImage(index);
+
+        actions.append(up,down,remove);
+        row.append(img,info,actions);
+        imageList.appendChild(row);
+    });
+
+    convertButton.disabled=images.length===0;
+}
+
+fileInput.addEventListener("change",()=>{
+    const selected=Array.from(fileInput.files);
+
+    selected.forEach(file=>{
+        if(file.type!=="image/jpeg"){
+            alert(file.name+" is not a JPG/JPEG image. Skipped.");
+            return;
+        }
+
+        images.push({
+            file:file,
+            url:URL.createObjectURL(file)
+        });
+    });
+
+    fileInput.value="";
+    statusText.textContent="";
+    renderImages();
+});
+
+function moveImage(index,direction){
+    const target=index+direction;
+    if(target<0 || target>=images.length)return;
+
+    [images[index],images[target]]=[images[target],images[index]];
+    renderImages();
+}
+
+function removeImage(index){
+    URL.revokeObjectURL(images[index].url);
+    images.splice(index,1);
+    renderImages();
+}
+
+convertButton.addEventListener("click",async()=>{
+    if(images.length===0)return;
+
+    if(!window.jspdf || !window.jspdf.jsPDF){
+        statusText.textContent="PDF library could not load. Check your internet connection and refresh.";
+        return;
+    }
+
+    convertButton.disabled=true;
+    statusText.textContent="Creating your PDF...";
+
+    try{
+        const {jsPDF}=window.jspdf;
+        const pdf=new jsPDF("p","mm","a4");
+        const pageWidth=210;
+        const pageHeight=297;
+        const margin=10;
+        const maxWidth=pageWidth-margin*2;
+        const maxHeight=pageHeight-margin*2;
+
+        for(let i=0;i<images.length;i++){
+            const data=await new Promise((resolve,reject)=>{
+                const reader=new FileReader();
+                reader.onload=()=>resolve(reader.result);
+                reader.onerror=()=>reject(new Error("Could not read image"));
+                reader.readAsDataURL(images[i].file);
+            });
+
+            const image=await new Promise((resolve,reject)=>{
+                const img=new Image();
+                img.onload=()=>resolve(img);
+                img.onerror=()=>reject(new Error("Could not load image"));
+                img.src=data;
+            });
+
+            if(i>0)pdf.addPage();
+
+            const ratio=Math.min(
+                maxWidth/image.width,
+                maxHeight/image.height
+            );
+
+            const width=image.width*ratio;
+            const height=image.height*ratio;
+            const x=(pageWidth-width)/2;
+            const y=(pageHeight-height)/2;
+
+            pdf.addImage(data,"JPEG",x,y,width,height);
+        }
+
+        pdf.save("raycalc-images.pdf");
+        statusText.textContent="PDF created successfully!";
+    }catch(error){
+        statusText.textContent="Something went wrong. Please try again.";
+    }finally{
+        convertButton.disabled=images.length===0;
+    }
+});
+
+renderImages();
+</script>
+
+</body>
+</html>

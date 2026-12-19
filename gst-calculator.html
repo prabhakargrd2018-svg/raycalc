@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST Calculator - RAYCALC</title>
+<meta name="description" content="Calculate GST amount, inclusive price and exclusive price instantly with RAYCALC.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
+header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
+header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
+.container{max-width:760px;margin:55px auto;padding:35px;background:white;border-radius:16px;box-shadow:0 5px 25px #0000000d}
+h1{font-size:32px;margin-bottom:15px}
+.description{color:#687586;line-height:1.5;margin-bottom:25px}
+label{display:block;font-weight:bold;margin:20px 0 9px}
+input,select{width:100%;padding:14px;border:1px solid #ccc;border-radius:9px;font-size:16px;background:white}
+button{width:100%;padding:16px;margin-top:25px;background:#21678f;color:white;border:0;border-radius:9px;font-size:17px;font-weight:bold;cursor:pointer}
+button:hover{background:#174e70}
+.result{display:none;margin-top:25px;padding:22px;background:#eaf6fd;border-radius:12px}
+.result h2{margin-bottom:15px}
+.result p{margin:13px 0;color:#526477;font-size:16px}
+.result strong{color:#21678f}
+@media(max-width:600px){.container{margin:25px 15px;padding:23px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+
+<header><a href="index.html">RAYCALC</a></header>
+
+<main class="container">
+<h1>GST Calculator</h1>
+<p class="description">Calculate GST amount, total price and original price easily.</p>
+
+<label for="amount">Enter Amount (₹)</label>
+<input type="number" id="amount" min="0" step="any" value="1000">
+
+<label for="rate">GST Rate (%)</label>
+<select id="rate">
+<option value="5">5%</option>
+<option value="12">12%</option>
+<option value="18" selected>18%</option>
+<option value="28">28%</option>
+</select>
+
+<label for="type">Calculation Type</label>
+<select id="type">
+<option value="add">Add GST (Exclusive)</option>
+<option value="remove">Remove GST (Inclusive)</option>
+</select>
+
+<button onclick="calculateGST()">Calculate GST</button>
+
+<section class="result" id="result" aria-live="polite">
+<h2>GST Calculation Result</h2>
+<p>Original / Base Amount: <strong id="base"></strong></p>
+<p>GST Amount: <strong id="gst"></strong></p>
+<p>Final Amount: <strong id="total"></strong></p>
+</section>
+</main>
+
+<script>
+function calculateGST(){
+    const amountText=document.getElementById("amount").value;
+    const amount=Number(amountText);
+    const rate=Number(document.getElementById("rate").value);
+    const type=document.getElementById("type").value;
+
+    if(amountText.trim()==="" || !Number.isFinite(amount) || amount<=0){
+        alert("Please enter a valid amount greater than zero.");
+        return;
+    }
+
+    let base,gst,total;
+
+    if(type==="add"){
+        base=amount;
+        gst=base*rate/100;
+        total=base+gst;
+    }else{
+        total=amount;
+        base=total/(1+rate/100);
+        gst=total-base;
+    }
+
+    const money=n=>"₹"+n.toLocaleString("en-IN",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+
+    document.getElementById("base").textContent=money(base);
+    document.getElementById("gst").textContent=money(gst);
+    document.getElementById("total").textContent=money(total);
+    document.getElementById("result").style.display="block";
+}
+calculateGST();
+</script>
+
+</body>
+</html>
