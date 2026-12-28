@@ -1,227 +1,211 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JPG to PDF Converter - RAYCALC</title>
-<meta name="description" content="Convert multiple JPG images into one PDF file for free with RAYCALC.">
-
+<meta name="description" content="Convert and arrange JPG, JPEG and PNG images into PDF with RAYCALC.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
-header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
-header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
-.container{max-width:850px;margin:45px auto;padding:30px;background:white;border-radius:15px;box-shadow:0 5px 25px #0000000d}
-h1{font-size:30px;margin-bottom:12px}
-.description{color:#687586;line-height:1.6;margin-bottom:25px}
-.upload{display:block;padding:35px 15px;text-align:center;border:2px dashed #8aafc7;border-radius:12px;background:#f7fbfe;cursor:pointer}
-.upload input{display:none}
-.upload strong{display:block;color:#21678f;font-size:18px;margin-bottom:8px}
-.upload span{color:#687586;font-size:14px}
-#imageList{margin-top:25px}
-.image-item{display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:12px;border:1px solid #e0e6eb;border-radius:10px}
-.image-item img{width:65px;height:65px;object-fit:cover;border-radius:7px}
-.info{flex:1;min-width:0}
-.info strong{display:block;overflow-wrap:anywhere;font-size:14px}
-.info small{color:#687586}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.actions button{width:auto;margin:0;padding:8px 10px;font-size:13px}
-button{border:0;border-radius:7px;background:#21678f;color:white;padding:14px;cursor:pointer;font-weight:bold}
-button:disabled{opacity:.5;cursor:not-allowed}
-.remove{background:#d94b4b}
-#convert{width:100%;margin-top:22px;font-size:17px}
-#status{margin-top:18px;color:#21678f;text-align:center;font-weight:bold}
-.empty{text-align:center;color:#8793a0;padding:18px}
-@media(max-width:600px){
-.container{margin:20px 12px;padding:20px}
-.image-item{align-items:flex-start;flex-wrap:wrap}
-.actions{width:100%}
-h1{font-size:25px}
-}
+:root{--blue:#216eea;--ink:#17243a;--muted:#667386;--line:#e2e8f0;--bg:#f4f6fb;--red:#e5322d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#edf5ff 0,#f6f9ff 260px,var(--bg) 260px);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{height:78px;background:#123d78;border-bottom:1px solid #0d3265;display:flex;align-items:center;padding:0 max(24px,calc((100% - 1450px)/2));gap:12px;box-shadow:0 5px 18px #123d7822}
+.brand{font-size:27px;font-weight:850;letter-spacing:-1px;color:#fff;text-decoration:none}.brand-mark{display:inline-grid;place-items:center;width:42px;height:42px;margin-right:10px;border-radius:14px;background:#fff;color:#1767d2;font-size:22px;vertical-align:middle;box-shadow:0 4px 12px #001d4933}
+.header-sub{font-size:12px;color:#d4e5ff;margin-left:3px}
+main{max-width:1450px;margin:28px auto;padding:0 24px}
+.topline{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:20px}
+h1{font-size:27px;margin:0 0 7px}.desc{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:stretch}
+.left-panel,.right-panel{background:#fff;border:1px solid #d9e6f7;border-radius:18px;box-shadow:0 10px 28px #17477d0d}
+.left-panel{padding:20px;min-width:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.count{font-size:14px;font-weight:700}.count span{color:var(--muted);font-weight:500}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button,select{font:inherit}
+.btn{border:1px solid #d8e0ea;border-radius:8px;background:#fff;color:#25354d;padding:10px 13px;font-weight:700;font-size:13px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#9bb9ed;background:#f7faff}.btn.primary{background:#1769d2;border-color:#1769d2;color:#fff}.btn.primary:hover{background:#155ed2}.btn.danger{color:#d43b3b}
+.sort-label{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+.upload{display:flex;align-items:center;justify-content:center;gap:12px;min-height:112px;border:2px dashed #8eb8ee;border-radius:16px;background:linear-gradient(110deg,#f2f8ff,#fbfdff);cursor:pointer;text-align:center;padding:18px;margin-bottom:18px}
+.upload:hover,.upload.dragover{border-color:var(--blue);background:#f0f6ff}
+.upload-icon{width:42px;height:42px;border-radius:11px;background:#e6f0ff;color:var(--blue);display:grid;place-items:center;font-size:25px}
+.upload strong{display:block;font-size:15px;margin-bottom:5px}.upload small{color:var(--muted);font-size:12px}
+#files{display:none}
+.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:13px}
+.image-card{position:relative;border:1px solid #dce7f5;border-radius:15px;padding:10px;background:#fff;min-width:0;cursor:grab;transition:border-color .15s,box-shadow .15s}
+.image-card:hover{border-color:#8ab7ef;box-shadow:0 7px 18px #1e5fa014}.image-card:active{cursor:grabbing}.image-card.dragging{opacity:.42}.image-card.drop-target{border:2px dashed var(--blue);background:#f5f9ff}
+.preview{height:170px;background:linear-gradient(145deg,#edf4fc,#f8fbff);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.preview img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s}
+.order{position:absolute;top:7px;left:7px;background:#17243acc;color:white;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700}
+.file-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:10px 2px 4px}
+.file-size{font-size:11px;color:var(--muted);margin:0 2px 9px}
+.card-actions{display:flex;gap:5px}.mini{flex:1;border:1px solid var(--line);border-radius:6px;background:#fff;padding:7px 4px;font-size:12px;cursor:pointer;color:#34445b}.mini:hover{background:#f2f6fc}.mini.remove{color:#d43b3b}
+.empty{padding:46px 15px;text-align:center;color:#8994a4;border:1px dashed var(--line);border-radius:10px}
+.right-panel{padding:22px;display:flex;flex-direction:column;background:linear-gradient(180deg,#f2f7ff 0,#fff 220px);border-top:4px solid #2878df}
+.right-panel h2{font-size:20px;margin:0 0 22px}
+.option{margin-bottom:20px}.option-title{display:block;font-size:13px;font-weight:750;margin-bottom:9px}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{border:1px solid #dce3ec;border-radius:9px;background:#fff;padding:13px 8px;text-align:center;cursor:pointer;font-size:13px;color:#46546a}
+.choice strong{display:block;font-size:20px;margin-bottom:5px;color:#25354d}.choice.active{border:2px solid #2878df;background:#eaf3ff;color:#145ac4;padding:12px 7px}.choice.active strong{color:var(--blue)}
+select{width:100%;border:1px solid #d7dfe9;border-radius:8px;padding:12px;background:white;color:#34445b}
+.check{display:flex;align-items:center;gap:9px;font-size:13px;color:#48566a;margin:2px 0 20px}.check input{width:17px;height:17px;accent-color:var(--blue)}
+.convert{margin-top:auto;width:100%;background:linear-gradient(100deg,#1769d2,#2589f4);border:0;border-radius:12px;color:#fff;font-size:17px;font-weight:800;padding:17px 12px;cursor:pointer;box-shadow:0 7px 16px #1769d233}.convert:hover{background:linear-gradient(100deg,#1259b7,#1677df)}.convert:disabled{opacity:.45;cursor:not-allowed}
+#status{font-size:12px;line-height:1.5;color:#1760bd;margin:13px 0 0;text-align:center;min-height:18px}
+.hint{font-size:11px;color:#8a95a5;margin-top:12px;line-height:1.45}
+@media(max-width:980px){.workspace{grid-template-columns:1fr}.right-panel{min-height:unset}.convert{margin-top:10px}}
+@media(max-width:560px){header{height:64px;padding:0 15px}.brand{font-size:23px}main{padding:0 12px;margin:18px auto}.topline{display:block}h1{font-size:23px}.left-panel,.right-panel{padding:14px}.image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.preview{height:135px}.toolbar{align-items:flex-start}.tools{width:100%}.btn{padding:9px 10px;font-size:12px}}
 </style>
 </head>
 <body>
-
-<header><a href="index.html">RAYCALC</a></header>
-
-<main class="container">
-<h1>JPG to PDF Converter</h1>
-<p class="description">Convert your JPG images into a single PDF document quickly and easily. Your images are processed in your browser.</p>
-
-<label class="upload">
-<strong>+ Select JPG Images</strong>
-<span>Choose multiple JPG or JPEG files from your device</span>
-<input type="file" id="files" accept=".jpg,.jpeg,image/jpeg" multiple>
-</label>
-
-<div id="imageList">
-<p class="empty">No images selected yet.</p>
-</div>
-
-<button id="convert" disabled>Convert to PDF</button>
-<p id="status" aria-live="polite"></p>
+<header><a class="brand" href="index.html"><span class="brand-mark">▦</span>RAYCALC</a><span class="header-sub">Calculate Anything. Anytime. Anywhere.</span></header>
+<main>
+  <div class="topline">
+    <div><h1>Image to PDF Studio</h1><p class="desc">Build your PDF your way. Arrange pages, fine-tune layout settings and export in a few clicks. Your images stay on your device.</p></div>
+  </div>
+  <div class="workspace">
+    <section class="left-panel">
+      <div class="toolbar">
+        <div class="count" id="count">Your images <span>(0 files)</span></div>
+        <div class="tools">
+          <span class="sort-label">SORT:</span>
+          <button class="btn" id="sortAZ" type="button" title="Sort filenames A to Z">A–Z ↧</button>
+          <button class="btn" id="sortZA" type="button" title="Sort filenames Z to A">Z–A ↧</button>
+          <button class="btn primary" id="addMore" type="button">＋ Add more files</button>
+        </div>
+      </div>
+      <label class="upload" id="dropZone">
+        <span class="upload-icon">＋</span>
+        <span><strong>Choose JPG / PNG images</strong><small>or drag and drop files here · Select multiple images</small></span>
+        <input type="file" id="files" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+      </label>
+      <div id="imageGrid" class="image-grid"><div class="empty" style="grid-column:1/-1">No images selected yet. Add your images to get started.</div></div>
+      <p class="hint">Tip: Drag any thumbnail to change its position. Use A–Z or Z–A to sort by filename. The PDF pages follow the order shown here.</p>
+    </section>
+    <aside class="right-panel">
+      <h2>Page & export settings</h2>
+      <div class="option">
+        <span class="option-title">Page orientation</span>
+        <div class="choice-row">
+          <button class="choice active" data-group="orientation" data-value="portrait" type="button"><strong>▯</strong>Portrait</button>
+          <button class="choice" data-group="orientation" data-value="landscape" type="button"><strong>▭</strong>Landscape</button>
+        </div>
+      </div>
+      <div class="option">
+        <label class="option-title" for="pageSize">Page size</label>
+        <select id="pageSize"><option value="a4">A4 (210 × 297 mm)</option><option value="a3">A3 (297 × 420 mm)</option><option value="letter">Letter (216 × 279 mm)</option><option value="fit">Fit to image</option></select>
+      </div>
+      <div class="option">
+        <span class="option-title">Margin</span>
+        <div class="choice-row">
+          <button class="choice active" data-group="margin" data-value="0" type="button"><strong>▣</strong>No margin</button>
+          <button class="choice" data-group="margin" data-value="5" type="button"><strong>▧</strong>Small</button>
+          <button class="choice" data-group="margin" data-value="12" type="button" style="grid-column:1/-1"><strong>▤</strong>Big</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="merge" checked> Merge all images into one PDF file</label>
+      <button class="convert" id="convert" type="button" disabled>Create PDF　→</button>
+      <p id="status" aria-live="polite"></p>
+    </aside>
+  </div>
 </main>
-
 <script>
-const fileInput=document.getElementById("files");
-const imageList=document.getElementById("imageList");
-const convertButton=document.getElementById("convert");
-const statusText=document.getElementById("status");
+const fileInput=document.getElementById('files'), grid=document.getElementById('imageGrid');
+const convertBtn=document.getElementById('convert'), statusText=document.getElementById('status');
+const countEl=document.getElementById('count');
+let images=[], orientation='portrait', margin=0, dragIndex=null;
 
-let images=[];
-
-function renderImages(){
-    imageList.innerHTML="";
-
-    if(images.length===0){
-        imageList.innerHTML='<p class="empty">No images selected yet.</p>';
-    }
-
-    images.forEach((item,index)=>{
-        const row=document.createElement("div");
-        row.className="image-item";
-
-        const img=document.createElement("img");
-        img.src=item.url;
-        img.alt="Selected image "+(index+1);
-
-        const info=document.createElement("div");
-        info.className="info";
-
-        const name=document.createElement("strong");
-        name.textContent=item.file.name;
-
-        const size=document.createElement("small");
-        size.textContent=(item.file.size/1024).toFixed(1)+" KB";
-
-        info.append(name,size);
-
-        const actions=document.createElement("div");
-        actions.className="actions";
-
-        const up=document.createElement("button");
-        up.textContent="↑";
-        up.title="Move up";
-        up.disabled=index===0;
-        up.onclick=()=>moveImage(index,-1);
-
-        const down=document.createElement("button");
-        down.textContent="↓";
-        down.title="Move down";
-        down.disabled=index===images.length-1;
-        down.onclick=()=>moveImage(index,1);
-
-        const remove=document.createElement("button");
-        remove.textContent="Remove";
-        remove.className="remove";
-        remove.onclick=()=>removeImage(index);
-
-        actions.append(up,down,remove);
-        row.append(img,info,actions);
-        imageList.appendChild(row);
-    });
-
-    convertButton.disabled=images.length===0;
+function prettySize(bytes){return bytes<1024*1024?(bytes/1024).toFixed(1)+' KB':(bytes/1024/1024).toFixed(2)+' MB'}
+function addFiles(fileList){
+  const accepted=['image/jpeg','image/png','image/webp'];
+  let added=0;
+  Array.from(fileList).forEach(file=>{
+    if(!accepted.includes(file.type)){return}
+    images.push({file,url:URL.createObjectURL(file),rotation:0,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())});
+    added++;
+  });
+  statusText.textContent=added?'Added '+added+' image'+(added===1?'':'s')+'. Arrange them in your preferred order.':'No supported image files were added.';
+  render();
 }
+fileInput.addEventListener('change',e=>{addFiles(e.target.files);fileInput.value=''});
+document.getElementById('addMore').addEventListener('click',()=>fileInput.click());
+function render(){
+  grid.innerHTML='';
+  countEl.innerHTML='Your images <span>('+images.length+' file'+(images.length===1?'':'s')+')</span>';
+  convertBtn.disabled=!images.length;
+  if(!images.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">No images selected yet. Add your images to get started.</div>';return}
+  images.forEach((item,index)=>{
+    const card=document.createElement('article');card.className='image-card';card.draggable=true;card.dataset.index=index;
+    card.addEventListener('dragstart',e=>{dragIndex=index;card.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+    card.addEventListener('dragend',()=>{dragIndex=null;card.classList.remove('dragging');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'))});
+    card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drop-target')});
+    card.addEventListener('dragleave',()=>card.classList.remove('drop-target'));
+    card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drop-target');if(dragIndex===null||dragIndex===index)return;const [moved]=images.splice(dragIndex,1);images.splice(index,0,moved);render()});
+    const preview=document.createElement('div');preview.className='preview';
+    const img=document.createElement('img');img.src=item.url;img.alt=item.file.name;img.style.transform='rotate('+item.rotation+'deg)';
+    const order=document.createElement('span');order.className='order';order.textContent='Page '+(index+1);preview.append(img,order);
+    const name=document.createElement('div');name.className='file-name';name.title=item.file.name;name.textContent=item.file.name;
+    const size=document.createElement('div');size.className='file-size';size.textContent=prettySize(item.file.size);
+    const actions=document.createElement('div');actions.className='card-actions';
+    const rotate=document.createElement('button');rotate.className='mini';rotate.type='button';rotate.textContent='↻ Rotate';rotate.title='Rotate image 90 degrees';rotate.onclick=()=>{item.rotation=(item.rotation+90)%360;render()};
+    const remove=document.createElement('button');remove.className='mini remove';remove.type='button';remove.textContent='✕ Remove';remove.onclick=()=>{URL.revokeObjectURL(item.url);images.splice(index,1);render()};
+    actions.append(rotate,remove);card.append(preview,name,size,actions);grid.append(card);
+  });
+}
+function sortFiles(direction){
+  images.sort((a,b)=>direction*a.file.name.localeCompare(b.file.name,undefined,{numeric:true,sensitivity:'base'}));
+  statusText.textContent=direction===1?'Sorted A–Z by filename.':'Sorted Z–A by filename.';
+  render();
+}
+document.getElementById('sortAZ').onclick=()=>sortFiles(1);
+document.getElementById('sortZA').onclick=()=>sortFiles(-1);
 
-fileInput.addEventListener("change",()=>{
-    const selected=Array.from(fileInput.files);
+document.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{
+  const group=btn.dataset.group;
+  document.querySelectorAll('.choice[data-group="'+group+'"]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(group==='orientation')orientation=btn.dataset.value;
+  if(group==='margin')margin=Number(btn.dataset.value);
+}));
+const dropZone=document.getElementById('dropZone');
+['dragenter','dragover'].forEach(type=>dropZone.addEventListener(type,e=>{e.preventDefault();dropZone.classList.add('dragover')}));
+['dragleave','drop'].forEach(type=>dropZone.addEventListener(type,e=>{e.preventDefault();dropZone.classList.remove('dragover')}));
+dropZone.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
 
-    selected.forEach(file=>{
-        if(file.type!=="image/jpeg"){
-            alert(file.name+" is not a JPG/JPEG image. Skipped.");
-            return;
-        }
-
-        images.push({
-            file:file,
-            url:URL.createObjectURL(file)
-        });
-    });
-
-    fileInput.value="";
-    statusText.textContent="";
-    renderImages();
+function loadImage(data){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=data})}
+function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+function rotatedCanvas(img,degrees){
+  const angle=((degrees%360)+360)%360, swap=angle===90||angle===270;
+  const canvas=document.createElement('canvas');canvas.width=swap?img.height:img.width;canvas.height=swap?img.width:img.height;
+  const ctx=canvas.getContext('2d');ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-img.width/2,-img.height/2);
+  return canvas;
+}
+convertBtn.addEventListener('click',async()=>{
+  if(!images.length)return;
+  if(!window.jspdf?.jsPDF){statusText.textContent='PDF library could not load. Check your internet connection and refresh.';return}
+  convertBtn.disabled=true;statusText.textContent='Preparing your PDF…';
+  try{
+    const {jsPDF}=window.jspdf, size=document.getElementById('pageSize').value, merge=document.getElementById('merge').checked;
+    let pdf=null;
+    for(let i=0;i<images.length;i++){
+      statusText.textContent='Processing image '+(i+1)+' of '+images.length+'…';
+      const data=await readFile(images[i].file), img=await loadImage(data), canvas=rotatedCanvas(img,images[i].rotation);
+      const format=canvas.toDataURL('image/jpeg',.94);
+      let pageFormat=size==='fit'?[canvas.width*25.4/96+margin*2,canvas.height*25.4/96+margin*2]:size;
+      const pageOrientation=size==='fit'?'portrait':orientation;
+      if(!pdf)pdf=new jsPDF({orientation:pageOrientation,unit:'mm',format:pageFormat,compress:true});
+      else if(merge)pdf.addPage(pageFormat,pageOrientation);
+      else {if(i>0)pdf.addPage(pageFormat,pageOrientation)}
+      const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
+      const usableW=Math.max(1,pw-margin*2),usableH=Math.max(1,ph-margin*2);
+      const ratio=Math.min(usableW/canvas.width,usableH/canvas.height);
+      const w=canvas.width*ratio,h=canvas.height*ratio;
+      pdf.addImage(format,'JPEG',(pw-w)/2,(ph-h)/2,w,h,undefined,'FAST');
+    }
+    pdf.save('raycalc-images.pdf');statusText.textContent='Your PDF has been created successfully.';
+  }catch(err){console.error(err);statusText.textContent='Could not create the PDF. Please try again with different images.'}
+  finally{convertBtn.disabled=!images.length}
 });
-
-function moveImage(index,direction){
-    const target=index+direction;
-    if(target<0 || target>=images.length)return;
-
-    [images[index],images[target]]=[images[target],images[index]];
-    renderImages();
-}
-
-function removeImage(index){
-    URL.revokeObjectURL(images[index].url);
-    images.splice(index,1);
-    renderImages();
-}
-
-convertButton.addEventListener("click",async()=>{
-    if(images.length===0)return;
-
-    if(!window.jspdf || !window.jspdf.jsPDF){
-        statusText.textContent="PDF library could not load. Check your internet connection and refresh.";
-        return;
-    }
-
-    convertButton.disabled=true;
-    statusText.textContent="Creating your PDF...";
-
-    try{
-        const {jsPDF}=window.jspdf;
-        const pdf=new jsPDF("p","mm","a4");
-        const pageWidth=210;
-        const pageHeight=297;
-        const margin=10;
-        const maxWidth=pageWidth-margin*2;
-        const maxHeight=pageHeight-margin*2;
-
-        for(let i=0;i<images.length;i++){
-            const data=await new Promise((resolve,reject)=>{
-                const reader=new FileReader();
-                reader.onload=()=>resolve(reader.result);
-                reader.onerror=()=>reject(new Error("Could not read image"));
-                reader.readAsDataURL(images[i].file);
-            });
-
-            const image=await new Promise((resolve,reject)=>{
-                const img=new Image();
-                img.onload=()=>resolve(img);
-                img.onerror=()=>reject(new Error("Could not load image"));
-                img.src=data;
-            });
-
-            if(i>0)pdf.addPage();
-
-            const ratio=Math.min(
-                maxWidth/image.width,
-                maxHeight/image.height
-            );
-
-            const width=image.width*ratio;
-            const height=image.height*ratio;
-            const x=(pageWidth-width)/2;
-            const y=(pageHeight-height)/2;
-
-            pdf.addImage(data,"JPEG",x,y,width,height);
-        }
-
-        pdf.save("raycalc-images.pdf");
-        statusText.textContent="PDF created successfully!";
-    }catch(error){
-        statusText.textContent="Something went wrong. Please try again.";
-    }finally{
-        convertButton.disabled=images.length===0;
-    }
-});
-
-renderImages();
+render();
 </script>
-
 </body>
 </html>
