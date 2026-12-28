@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EMI Calculator - RAYCALC</title>
-<meta name="description" content="Calculate loan EMI, interest, total repayment and view a complete repayment schedule with RAYCALC.">
+<title>EMI Calculator - Monthly Loan EMI, Interest & Repayment Schedule | RAYCALC</title>
+<meta name="description" content="Use the free RAYCALC EMI Calculator to estimate monthly loan EMI, total interest and repayment schedule with a reducing-balance calculation.">
 <meta name="theme-color" content="#f4f7ff">
 <style>
 :root{--navy:#142b4d;--blue:#1769e8;--blue2:#2384ef;--muted:#718096;--line:#dce4ef;--bg:#f3f7ff;--orange:#ffad42;--pale:#edf5ff}
@@ -101,6 +101,27 @@ tbody tr:hover{background:#f8fbff}
   th{font-size:7px}
   .panel h2{font-size:20px}
 }
+
+/* RAYCALC content & accessibility enhancement */
+.info-section{margin-top:25px;background:#fff;border:1px solid #e1e7f0;border-radius:22px;padding:28px 32px;box-shadow:0 8px 30px rgba(24,52,91,.04)}
+.info-section h2{font-size:23px;margin:0 0 13px;color:var(--navy)}
+.info-section h3{font-size:17px;margin:23px 0 8px;color:#173d70}
+.info-section p,.info-section li{color:#53647c;line-height:1.75;font-size:15px}
+.info-section p{margin:8px 0 12px}
+.info-section ul,.info-section ol{padding-left:22px;margin:8px 0}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:17px}
+.info-card{background:#f5f8fd;border:1px solid #e4ebf5;border-radius:14px;padding:17px}
+.info-card strong{display:block;color:#173d70;margin-bottom:6px}
+.info-card p{margin:0;font-size:14px}
+.example-table{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:13px 0}
+.example-table td{white-space:normal;text-align:left}
+.faq-item{padding:15px 0;border-bottom:1px solid #e8edf4}
+.faq-item:last-child{border-bottom:0}
+.faq-item h3{margin:0 0 6px}
+.faq-item p{margin:0}
+@media(max-width:650px){.info-section{padding:22px 18px}.info-grid{grid-template-columns:1fr}.example-table{font-size:13px}}
+@media print{.info-section{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -152,8 +173,8 @@ tbody tr:hover{background:#f8fbff}
       <div class="breakdown">
         <div class="donut" id="donut" role="img" aria-label="Principal and interest repayment breakdown"><div class="donut-center">Repayment</div></div>
         <div class="legend">
-          <div class="legend-row"><span class="dot" style="background:#1769e8"></span><span>Principal</span><strong id="principal">₹10,00,000.00</strong></div>
-          <div class="legend-row"><span class="dot" style="background:#ffad42"></span><span>Total interest</span><strong id="interest">₹2,45,501.31</strong></div>
+          <div class="legend-row"><span class="dot" style="background:#1769e8"></span><span id="principalLabel">Principal · 80.28%</span><strong id="principal">₹10,00,000.00</strong></div>
+          <div class="legend-row"><span class="dot" style="background:#ffad42"></span><span id="interestLabel">Total interest · 19.72%</span><strong id="interest">₹2,45,501.31</strong></div>
         </div>
       </div>
 
@@ -201,6 +222,68 @@ tbody tr:hover{background:#f8fbff}
         <tbody id="scheduleBody"></tbody>
       </table>
     </div>
+  </section>
+
+
+  <section class="info-section" aria-labelledby="howTitle">
+    <h2 id="howTitle">How to use the RAYCALC EMI Calculator</h2>
+    <p>Estimate your monthly loan installment using the loan amount, annual interest rate and repayment tenure. The calculator uses the reducing-balance method and updates the repayment summary and installment-wise schedule when you change an input.</p>
+    <div class="info-grid">
+      <div class="info-card"><strong>1. Enter the loan amount</strong><p>Enter the amount you plan to borrow, from ₹1,000 up to ₹1 crore.</p></div>
+      <div class="info-card"><strong>2. Enter the interest rate</strong><p>Enter the annual rate offered or quoted to you. Decimal rates such as 10.5% are supported.</p></div>
+      <div class="info-card"><strong>3. Choose the tenure</strong><p>Select a repayment period from 6 months up to 40 years.</p></div>
+      <div class="info-card"><strong>4. Review and download</strong><p>Check the estimated EMI, interest, total repayment and schedule. Add a first EMI date if known, then download CSV or print/save the branded report as PDF.</p></div>
+    </div>
+    <h3>What is EMI?</h3>
+    <p>EMI means Equated Monthly Instalment. It is the periodic amount a borrower pays to repay a loan over an agreed tenure. For a standard fixed-rate reducing-balance loan, each installment contains an interest component and a principal component. The interest portion generally decreases as the outstanding principal is repaid.</p>
+    <h3>EMI calculation formula</h3>
+    <p>For a standard monthly reducing-balance loan, the EMI is calculated using:</p>
+    <p><strong>EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</strong></p>
+    <ul>
+      <li><strong>P</strong> is the loan principal.</li>
+      <li><strong>r</strong> is the monthly interest rate, calculated as annual rate ÷ 12 ÷ 100.</li>
+      <li><strong>n</strong> is the total number of monthly installments.</li>
+    </ul>
+    <p>When the interest rate is 0%, the installment is the principal divided by the number of months.</p>
+    <h3>Illustrative EMI example</h3>
+    <p>For illustration only, consider a loan of ₹10,00,000 at 9% per annum for 5 years (60 months), using a monthly reducing-balance calculation.</p>
+    <div class="table-wrap">
+      <table class="example-table" aria-label="Illustrative EMI example">
+        <tbody>
+          <tr><td>Loan amount</td><td>₹10,00,000</td></tr>
+          <tr><td>Annual interest rate</td><td>9%</td></tr>
+          <tr><td>Tenure</td><td>5 years (60 months)</td></tr>
+          <tr><td>Estimated monthly EMI</td><td>₹20,758 (rounded)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The figures are illustrative and may differ from a lender's repayment quote because of rounding, fees, payment dates, rate changes or lender-specific rules.</p>
+  </section>
+
+  <section class="info-section" aria-labelledby="factorsTitle">
+    <h2 id="factorsTitle">What affects your monthly EMI?</h2>
+    <div class="info-grid">
+      <div class="info-card"><strong>Loan amount</strong><p>A higher principal generally results in a higher EMI when the rate and tenure remain unchanged.</p></div>
+      <div class="info-card"><strong>Interest rate</strong><p>A higher interest rate generally increases the EMI and the total interest payable.</p></div>
+      <div class="info-card"><strong>Loan tenure</strong><p>A longer tenure generally reduces the monthly EMI but can increase the total interest paid.</p></div>
+      <div class="info-card"><strong>Repayment terms</strong><p>Fees, insurance, rate resets, payment timing and lender policies can affect the actual amount due.</p></div>
+    </div>
+    <h3>Reducing-balance EMI vs. flat-rate interest</h3>
+    <p>Under the reducing-balance method, interest is calculated on the outstanding principal for each period. As the principal is repaid, the interest component usually falls. Under a flat-rate method, interest is generally calculated on the original principal for the agreed period. The two methods can produce materially different borrowing costs even when the quoted annual percentages look similar. Confirm the calculation method with your lender before comparing offers.</p>
+    <h3>Important limitations</h3>
+    <p>This calculator provides an estimate for a fixed annual interest rate and monthly installments. It does not include processing fees, taxes, insurance premiums, late charges, prepayment charges, moratorium periods or variable-rate changes unless separately reflected in the inputs. The schedule assumes regular monthly payments and uses month-end handling when a selected first EMI date falls on the last day of a month.</p>
+  </section>
+
+  <section class="info-section" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Frequently asked questions</h2>
+    <div class="faq-item"><h3>1. Is this EMI calculator free to use?</h3><p>Yes. The RAYCALC EMI Calculator is available to use without creating an account.</p></div>
+    <div class="faq-item"><h3>2. Can I enter a decimal interest rate?</h3><p>Yes. You can enter rates such as 8.5%, 10.25% or 12.75%, within the calculator's supported range.</p></div>
+    <div class="faq-item"><h3>3. Does the calculator use a reducing-balance method?</h3><p>Yes. It estimates EMI using a monthly reducing-balance calculation at a fixed annual interest rate.</p></div>
+    <div class="faq-item"><h3>4. Can I see the complete repayment schedule?</h3><p>Yes. The schedule shows each installment's date, EMI, principal component, interest component and remaining balance. You can download the schedule as a CSV file.</p></div>
+    <div class="faq-item"><h3>5. Can I save the EMI calculation as a PDF?</h3><p>Yes. Select “Save branded PDF” and use your browser's print dialog to save the report as a PDF. The report includes a loan summary followed by the repayment schedule.</p></div>
+    <div class="faq-item"><h3>6. Why can my lender's EMI be different?</h3><p>Lenders may use different rounding rules, payment dates, fees, rate structures and repayment conventions. Always use the lender's official repayment schedule for final decisions.</p></div>
+    <div class="faq-item"><h3>7. Does a longer tenure always save money?</h3><p>A longer tenure generally lowers the monthly installment, but it can increase the total interest paid over the life of the loan.</p></div>
+    <div class="faq-item"><h3>8. Is this calculator a loan offer or financial advice?</h3><p>No. It is an educational calculation tool, not a lender offer, approval, credit assessment or financial advice. Contact your lender for a formal quote and complete loan terms.</p></div>
   </section>
 </main>
 
@@ -298,9 +381,13 @@ tbody tr:hover{background:#f8fbff}
     $("printPrincipal").textContent=money(amount);
     $("printInterest").textContent=money(result.totalInterest);
     $("printTotal").textContent=money(result.totalPayment);
-    const principalAngle=amount/result.totalPayment*360;
+    const principalShare=result.totalPayment>0 ? (amount/result.totalPayment)*100 : 0;
+    const interestShare=result.totalPayment>0 ? (result.totalInterest/result.totalPayment)*100 : 0;
+    const principalAngle=principalShare*3.6;
     $("donut").style.background=`conic-gradient(#1769e8 0deg ${principalAngle}deg,#ffad42 ${principalAngle}deg 360deg)`;
-    $("donut").setAttribute("aria-label",`Principal ${wholeMoney(amount)}, interest ${wholeMoney(result.totalInterest)}`);
+    $("principalLabel").textContent=`Principal · ${principalShare.toFixed(2)}%`;
+    $("interestLabel").textContent=`Total interest · ${interestShare.toFixed(2)}%`;
+    $("donut").setAttribute("aria-label",`Principal ${principalShare.toFixed(2)} percent, ${wholeMoney(amount)}; interest ${interestShare.toFixed(2)} percent, ${wholeMoney(result.totalInterest)}`);
     renderSchedule();
   }
   function renderSchedule(){
