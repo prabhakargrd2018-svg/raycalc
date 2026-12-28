@@ -23,6 +23,9 @@ h1{font-size:clamp(34px,4vw,52px);line-height:1.08;margin:19px 0 10px;letter-spa
 .field-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
 .field-head label{font-size:17px;font-weight:750}
 .number{width:194px;max-width:48%;padding:15px 14px;border:1px solid #d1d9e4;border-radius:13px;text-align:right;font-size:18px;font-weight:750;color:var(--navy);background:#fff;outline:none}
+/* Hide native number input spinner arrows while keeping number validation and editing. */
+.number::-webkit-outer-spin-button,.number::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.number{-moz-appearance:textfield;appearance:textfield}
 .number:focus,.date-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769e81c}
 input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .range-meta{display:flex;justify-content:space-between;color:#8995a5;font-size:13px;margin-top:8px}
