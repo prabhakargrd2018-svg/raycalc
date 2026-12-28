@@ -1,86 +1,211 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>PDF Compressor - RAYCALC</title>
 <meta name="description" content="Compress PDF files online for free. Reduce PDF file size with RAYCALC.">
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f3f7fa;color:#172033}
-header{background:white;padding:20px 7%;border-bottom:1px solid #eee}
-header a{color:#21678f;text-decoration:none;font-size:28px;font-weight:bold}
-.container{max-width:800px;margin:45px auto;padding:30px;background:white;border-radius:15px;box-shadow:0 5px 25px #0000000d}
-h1{font-size:30px;margin-bottom:12px}
-.description{color:#687586;line-height:1.6;margin-bottom:25px}
-.upload{display:block;padding:35px 15px;text-align:center;border:2px dashed #8aafc7;border-radius:12px;background:#f7fbfe;cursor:pointer}
-.upload strong{display:block;color:#21678f;font-size:18px;margin-bottom:8px}
-.upload span{color:#687586;font-size:14px}
+:root{--navy:#102b50;--blue:#2563eb;--cyan:#48b7f5;--muted:#64748b;--line:#e2eaf4;--soft:#f2f7ff}
+body{font-family:Inter,Arial,sans-serif;background:radial-gradient(ellipse at 15% 12%,#e4efff 0,transparent 35%),radial-gradient(ellipse at 90% 55%,#e9f5ff 0,transparent 32%),#f6f9fe;color:#172033;min-height:100vh}
+header{height:72px;background:rgba(255,255,255,.94);border-bottom:1px solid #e8eef6;display:flex;align-items:center;padding:0 max(5%,calc((100% - 1180px)/2));}
+header a{color:var(--navy);text-decoration:none;font-size:25px;font-weight:900;letter-spacing:-1px}
+header a span{color:var(--blue)}
+.page{width:min(100% - 48px,1180px);margin:32px auto 56px}
+
+/* PDF tools quick navigation */
+.pdf-tools-nav{margin:0 0 25px;padding:17px 19px;background:rgba(255,255,255,.88);border:1px solid #e2eaf5;border-radius:18px;box-shadow:0 10px 28px rgba(25,55,99,.055)}
+.pdf-tools-nav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.pdf-tools-nav-head h2{font-size:14px;color:var(--navy);letter-spacing:-.2px}
+.pdf-tools-nav-head span{font-size:11px;color:#7b8ba2;font-weight:650}
+.pdf-tools-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.pdf-tool-link{min-width:0;display:flex;align-items:center;gap:9px;padding:11px 10px;border:1px solid #e5edf7;border-radius:12px;background:#fff;color:#405675;text-decoration:none;transition:.18s}
+.pdf-tool-link:hover{border-color:#9bbcf4;background:#f5f9ff;transform:translateY(-2px);box-shadow:0 6px 14px #2563eb12}
+.pdf-tool-link.active{border-color:#8bb2f7;background:linear-gradient(145deg,#edf5ff,#f8fbff);color:#1d55b8;box-shadow:inset 0 0 0 1px #d9e8ff}
+.pdf-tool-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:9px;background:#eff5ff;font-size:16px}
+.pdf-tool-link.active .pdf-tool-icon{background:#dceaff}
+.pdf-tool-copy{min-width:0}
+.pdf-tool-copy b{display:block;font-size:11px;line-height:1.25;white-space:normal}
+.pdf-tool-copy small{display:block;margin-top:3px;color:#8290a3;font-size:9px;line-height:1.25}
+@media(max-width:950px){.pdf-tools-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.pdf-tools-nav{padding:14px;margin-bottom:18px}.pdf-tools-nav-head{align-items:flex-start;flex-direction:column;gap:4px}.pdf-tools-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pdf-tool-link{padding:9px 8px;gap:7px}.pdf-tool-copy b{font-size:10px}.pdf-tool-copy small{font-size:9px}}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#e8f1ff;color:#2458b8;font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;margin-bottom:13px}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #dcfce7}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.6px;line-height:1.08;color:var(--navy);margin-bottom:9px}
+.description{font-size:15px;color:var(--muted);line-height:1.65;max-width:610px}
+.hero-tag{background:#fff;border:1px solid #e3ebf6;border-radius:15px;padding:13px 17px;box-shadow:0 8px 24px #1c4a8010;color:#49617f;font-size:12px;white-space:nowrap}
+.hero-tag b{color:#16845b}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:22px;align-items:stretch}
+main.container,.side-card{background:#fff;border:1px solid #e5edf7;border-radius:22px;box-shadow:0 18px 48px rgba(25,55,99,.075)}
+main.container{padding:clamp(22px,3vw,34px)}
+.tool-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
+.tool-top h2{font-size:17px;color:#1b3558}
+.step{font-size:11px;font-weight:800;color:#4774b9;background:#eff5ff;padding:7px 10px;border-radius:999px}
+.upload{display:flex;min-height:166px;padding:22px 18px;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #8eafe9;border-radius:17px;background:linear-gradient(135deg,#f7faff,#edf5ff);cursor:pointer;transition:.2s}
+.upload:hover{border-color:var(--blue);background:#eef5ff;transform:translateY(-1px)}
+.upload-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#dceaff;color:var(--blue);font-size:26px;margin-bottom:10px}
+.upload strong{display:block;color:#1e3a66;font-size:16px;margin-bottom:6px}
+.upload strong em{font-style:normal;color:var(--blue)}
+.upload span{color:var(--muted);font-size:12px;line-height:1.55}
 .upload input{display:none}
-.quality{margin-top:25px}
-label{display:block;font-weight:bold;margin-bottom:12px}
-select{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white}
-.file-info{margin-top:20px;padding:15px;background:#f5f8fa;border-radius:9px;display:none;overflow-wrap:anywhere}
-button{border:0;border-radius:8px;background:#21678f;color:white;padding:15px;cursor:pointer;font-weight:bold}
-button:disabled{opacity:.5;cursor:not-allowed}
-#compressBtn{width:100%;margin-top:25px;font-size:17px}
-.status{margin-top:18px;text-align:center;color:#21678f;font-weight:bold;line-height:1.5}
-.result{display:none;margin-top:25px;padding:22px;background:#eaf6fd;border-radius:12px}
-.result p{margin:12px 0;color:#526477}
-.result strong{color:#21678f}
-#downloadBtn{width:100%;margin-top:15px;background:#16845b}
-.note{font-size:13px;color:#687586;margin-top:20px;line-height:1.6}
-@media(max-width:600px){.container{margin:20px 12px;padding:20px}h1{font-size:25px}}
+.file-info{margin-top:12px;padding:12px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;color:#166534;font-size:13px;font-weight:650;display:none;overflow-wrap:anywhere}
+.quality{margin-top:20px}
+.quality-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.quality-option{position:relative;display:block;cursor:pointer}
+.quality-option input{position:absolute;opacity:0;pointer-events:none}
+.quality-card{height:100%;min-height:112px;padding:15px 13px;border:1.5px solid #dce6f3;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:8px;transition:.18s}
+.quality-card:hover{border-color:#8db2f5;background:#f8fbff;transform:translateY(-1px)}
+.quality-option input:checked+.quality-card{border:2px solid #3475ed;background:linear-gradient(145deg,#eff6ff,#f8fbff);box-shadow:0 5px 16px #2563eb18}
+.quality-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.quality-card strong{font-size:13px;color:#203b60}
+.quality-card small{font-size:11px;line-height:1.45;color:#75849a}
+.quality-radio{width:17px;height:17px;flex:0 0 17px;border:1.5px solid #b7c5d8;border-radius:50%;display:grid;place-items:center}
+.quality-option input:checked+.quality-card .quality-radio{border-color:#2563eb}
+.quality-option input:checked+.quality-card .quality-radio:after{content:"";width:8px;height:8px;border-radius:50%;background:#2563eb}
+#quality{display:none}
+label.field-label{display:block;font-size:13px;font-weight:800;color:#253b5b;margin-bottom:9px}
+select{width:100%;padding:14px 15px;border:1px solid #d7e0ed;border-radius:11px;font-size:14px;color:#24364f;background:#fff;outline:none}
+select:focus{border-color:#6b9af5;box-shadow:0 0 0 4px #dbeafe}
+#compressBtn{width:100%;margin-top:17px;border:0;border-radius:11px;background:linear-gradient(100deg,#2563eb,#174ac5);color:#fff;padding:16px;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 9px 20px rgba(37,99,235,.19);transition:.2s}
+#compressBtn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 24px rgba(37,99,235,.27)}
+button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none!important}
+.status{margin-top:13px;text-align:center;color:#2458b8;font-size:13px;font-weight:700;line-height:1.5;min-height:18px}
+.result{display:none;margin-top:18px;padding:20px;border:1px solid #bfdbfe;background:linear-gradient(145deg,#eff6ff,#f8fbff);border-radius:16px}
+.result h2{font-size:18px;color:#173b70;margin-bottom:15px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.metric{background:#fff;border:1px solid #e1eaf8;border-radius:11px;padding:13px 10px;min-width:0}
+.metric span{display:block;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}
+.metric strong{color:#1d4ed8;font-size:15px;overflow-wrap:anywhere}
+#downloadBtn{width:100%;margin-top:15px;border:0;border-radius:11px;background:#16845b;color:#fff;padding:14px;font-size:14px;font-weight:850;cursor:pointer}
+#downloadBtn:hover{background:#116c49}
+.note{display:flex;gap:9px;margin-top:17px;padding:12px 13px;border-radius:11px;background:#f8fafc;border:1px solid #e9eef5;color:#687586;font-size:11px;line-height:1.6}
+.note b{color:#40536c;white-space:nowrap}
+.trust{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:17px;color:#8290a3;font-size:11px}
+.trust span:before{content:"✓";color:#16a34a;font-weight:900;margin-right:5px}
+.sidebar{display:flex;flex-direction:column;gap:15px}
+.side-card{padding:22px}
+.side-card h3{font-size:16px;color:#18365e;margin-bottom:14px}
+.side-card p{font-size:12px;line-height:1.65;color:#718096}
+.steps{display:grid;gap:14px}
+.step-row{display:flex;gap:11px;align-items:flex-start}
+.step-icon{width:31px;height:31px;flex:0 0 31px;border-radius:10px;background:#edf4ff;color:#2563eb;display:grid;place-items:center;font-size:13px;font-weight:900}
+.step-row b{display:block;color:#284363;font-size:12px;margin:1px 0 4px}
+.step-row span{display:block;color:#7b899b;font-size:11px;line-height:1.5}
+.feature-list{display:grid;gap:11px}
+.feature{display:flex;align-items:center;gap:10px;color:#536780;font-size:12px}
+.feature i{font-style:normal;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#eff6ff;color:#2563eb}
+.privacy{background:linear-gradient(135deg,#102e56,#1d4e89);color:#fff;border:0}
+.privacy h3{color:#fff}
+.privacy p{color:#d3e2f7}
+.privacy .feature{color:#e3efff}
+.privacy .feature i{background:#ffffff20;color:#fff}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.privacy{grid-column:1/-1}}
+@media(max-width:560px){.quality-options{grid-template-columns:repeat(2,minmax(0,1fr))}.quality-card{min-height:104px;flex-direction:column;align-items:stretch;justify-content:space-between}.quality-card-copy{flex:1}.quality-card-top{justify-content:flex-start}.quality-card small{display:block}}
+@media(max-width:560px){header{height:64px;padding:0 20px}.page{width:min(100% - 28px,600px);margin:22px auto 36px}.hero{display:block;margin-bottom:17px}.hero-tag{display:inline-block;margin-top:12px}.layout{gap:14px}main.container{padding:20px 16px;border-radius:17px}.side-card{padding:18px}.sidebar{grid-template-columns:1fr}.privacy{grid-column:auto}.result-grid{grid-template-columns:1fr}.metric{display:flex;align-items:center;justify-content:space-between;gap:12px}.metric span{margin:0}.upload{min-height:150px}}
 </style>
 </head>
-
 <body>
-<header><a href="index.html">RAYCALC</a></header>
-
-<main class="container">
-<h1>PDF Compressor</h1>
-<p class="description">Reduce PDF file size by compressing its pages directly in your browser.</p>
-
-<label class="upload">
-<strong>+ Select PDF File</strong>
-<span>Choose a PDF document from your device</span>
-<input type="file" id="pdfFile" accept="application/pdf,.pdf">
-</label>
-
-<div class="file-info" id="fileInfo"></div>
-
-<div class="quality">
-<label for="quality">Compression Quality</label>
-<select id="quality">
-<option value="0.85">High Quality - Larger File</option>
-<option value="0.65" selected>Medium Quality - Balanced</option>
-<option value="0.40">Strong Compression - Smaller File</option>
-</select>
+<header><a href="index.html">RAY<span>CALC</span></a></header>
+<div class="page">
+  <nav class="pdf-tools-nav" aria-label="All PDF tools">
+    <div class="pdf-tools-nav-head"><h2>📄 Explore all PDF tools</h2><span>Choose another tool anytime</span></div>
+    <div class="pdf-tools-links">
+      <a class="pdf-tool-link" href="jpg-to-pdf.html"><span class="pdf-tool-icon">🖼️</span><span class="pdf-tool-copy"><b>JPG to PDF</b><small>Convert images</small></span></a>
+      <a class="pdf-tool-link active" href="pdf-compressor.html" aria-current="page"><span class="pdf-tool-icon">🗜️</span><span class="pdf-tool-copy"><b>PDF Compressor</b><small>Reduce file size</small></span></a>
+      <a class="pdf-tool-link" href="pdf-to-jpg.html"><span class="pdf-tool-icon">📷</span><span class="pdf-tool-copy"><b>PDF to JPG</b><small>Convert pages</small></span></a>
+      <a class="pdf-tool-link" href="pdf-merge.html"><span class="pdf-tool-icon">📚</span><span class="pdf-tool-copy"><b>Merge PDF</b><small>Combine files</small></span></a>
+      <a class="pdf-tool-link" href="pdf-split.html"><span class="pdf-tool-icon">✂️</span><span class="pdf-tool-copy"><b>Split PDF</b><small>Extract pages</small></span></a>
+      <a class="pdf-tool-link" href="pdf-lock-unlock.html"><span class="pdf-tool-icon">🔐</span><span class="pdf-tool-copy"><b>Lock &amp; Unlock</b><small>Protect PDF</small></span></a>
+    </div>
+  </nav>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Free online tool · Secure processing</div>
+      <h1>PDF Compressor</h1>
+      <p class="description">Make your PDF files smaller in seconds. Choose the quality that works for you and download a lighter file — right from your browser.</p>
+    </div>
+    <div class="hero-tag"><b>● 100% Private</b> &nbsp;·&nbsp; No upload to server</div>
+  </section>
+  <div class="layout">
+    <main class="container">
+      <div class="tool-top"><h2>Compress your PDF</h2><span class="step">STEP 1 OF 2</span></div>
+      <label class="upload" for="pdfFile">
+        <div class="upload-icon" aria-hidden="true">↑</div>
+        <strong>Drop your PDF here or <em>browse files</em></strong>
+        <span>Choose a PDF document from your device · PDF files only</span>
+        <input type="file" id="pdfFile" accept="application/pdf,.pdf">
+      </label>
+      <div class="file-info" id="fileInfo"></div>
+      <div class="quality">
+        <label class="field-label" for="quality">Choose compression quality</label>
+        <div class="quality-options" role="radiogroup" aria-label="Choose compression quality">
+          <label class="quality-option" for="qualityHigh">
+            <input type="radio" name="qualityChoice" id="qualityHigh" value="0.92">
+            <span class="quality-card"><span class="quality-card-copy"><span class="quality-card-top"><strong>High Quality</strong></span><small>Very light compression · Best clarity</small></span><span class="quality-radio" aria-hidden="true"></span></span>
+          </label>
+          <label class="quality-option" for="qualityMedium">
+            <input type="radio" name="qualityChoice" id="qualityMedium" value="0.85" checked>
+            <span class="quality-card"><span class="quality-card-copy"><span class="quality-card-top"><strong>Medium Quality</strong></span><small>Balanced size and clarity</small></span><span class="quality-radio" aria-hidden="true"></span></span>
+          </label>
+          <label class="quality-option" for="qualityStrong">
+            <input type="radio" name="qualityChoice" id="qualityStrong" value="0.65">
+            <span class="quality-card"><span class="quality-card-copy"><span class="quality-card-top"><strong>Strong Compression</strong></span><small>Smaller file · Some quality loss</small></span><span class="quality-radio" aria-hidden="true"></span></span>
+          </label>
+          <label class="quality-option" for="qualityMaximum">
+            <input type="radio" name="qualityChoice" id="qualityMaximum" value="0.40">
+            <span class="quality-card"><span class="quality-card-copy"><span class="quality-card-top"><strong>Maximum Compression</strong></span><small>Smallest file · More quality loss</small></span><span class="quality-radio" aria-hidden="true"></span></span>
+          </label>
+        </div>
+        <select id="quality" aria-hidden="true" tabindex="-1">
+          <option value="0.92">High Quality — Very light compression</option>
+          <option value="0.85" selected>Medium Quality — Balanced</option>
+          <option value="0.65">Strong Compression — Smaller file</option>
+          <option value="0.40">Maximum Compression — Smallest file</option>
+        </select>
+      </div>
+      <button id="compressBtn" disabled>Compress PDF&nbsp; →</button>
+      <p class="status" id="status" aria-live="polite"></p>
+      <section class="result" id="result">
+        <h2>✓ Your compressed PDF is ready</h2>
+        <div class="result-grid">
+          <div class="metric"><span>Original size</span><strong id="originalSize"></strong></div>
+          <div class="metric"><span>Compressed size</span><strong id="newSize"></strong></div>
+          <div class="metric"><span>Size reduction</span><strong id="reduction"></strong></div>
+        </div>
+        <button id="downloadBtn">↓ Download Compressed PDF</button>
+      </section>
+      <p class="note"><b>Important:</b><span>This tool converts PDF pages into compressed images. Text may no longer be selectable or searchable. Very large PDFs may require more device memory.</span></p>
+      <div class="trust"><span>Runs in your browser</span><span>No account required</span><span>Free to use</span></div>
+    </main>
+    <aside class="sidebar">
+      <section class="side-card">
+        <h3>How it works</h3>
+        <div class="steps">
+          <div class="step-row"><div class="step-icon">1</div><div><b>Select your PDF</b><span>Choose a file from your device or drag it into the upload area.</span></div></div>
+          <div class="step-row"><div class="step-icon">2</div><div><b>Pick the quality</b><span>Choose high quality, balanced, strong, or maximum compression.</span></div></div>
+          <div class="step-row"><div class="step-icon">3</div><div><b>Compress & download</b><span>Process the file and save your smaller PDF.</span></div></div>
+        </div>
+      </section>
+      <section class="side-card">
+        <h3>Why use RAYCALC?</h3>
+        <div class="feature-list">
+          <div class="feature"><i>⚡</i> Quick browser-based processing</div>
+          <div class="feature"><i>🔒</i> Your file stays on your device</div>
+          <div class="feature"><i>✓</i> Simple quality options</div>
+          <div class="feature"><i>↓</i> Download with one click</div>
+        </div>
+      </section>
+      <section class="side-card privacy">
+        <h3>Your documents stay private</h3>
+        <p>Compression runs locally in your browser. Your PDF is not sent to a RAYCALC server.</p>
+      </section>
+    </aside>
+  </div>
 </div>
-
-<button id="compressBtn" disabled>Compress PDF</button>
-
-<p class="status" id="status" aria-live="polite"></p>
-
-<section class="result" id="result">
-<h2>Compression Complete!</h2>
-<p>Original Size: <strong id="originalSize"></strong></p>
-<p>Compressed Size: <strong id="newSize"></strong></p>
-<p>Size Reduction: <strong id="reduction"></strong></p>
-<button id="downloadBtn">Download Compressed PDF</button>
-</section>
-
-<p class="note">
-Note: This tool converts PDF pages into compressed images. Text may no longer be selectable or searchable. Very large PDFs may require more device memory.
-</p>
-</main>
-
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -92,6 +217,12 @@ const result=document.getElementById("result");
 
 let selectedFile=null;
 let compressedBlob=null;
+
+document.querySelectorAll('input[name="qualityChoice"]').forEach(option=>{
+    option.addEventListener("change",()=>{
+        document.getElementById("quality").value=option.value;
+    });
+});
 let downloadUrl=null;
 
 function formatSize(bytes){
@@ -249,7 +380,7 @@ document.getElementById("downloadBtn").addEventListener("click",()=>{
 
 window.addEventListener("beforeunload",()=>{
     if(downloadUrl)URL.revokeObjectURL(downloadUrl);
-});
+}); 
 </script>
 </body>
 </html>
