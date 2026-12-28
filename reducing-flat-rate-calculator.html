@@ -166,6 +166,18 @@ button{border:0;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:
 @media(max-width:650px){.info-section{padding:22px 18px}.info-grid{grid-template-columns:1fr}.info-table{font-size:13px}}
 @media print{.info-section{display:none!important}}
 
+
+/* RAYCALC: disable number-input spinner controls */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 </style>
 </head>
 <body>
@@ -384,5 +396,22 @@ button{border:0;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:
   compute();
 })();
 </script>
+
+<script>
+/* Keep number fields editable, but prevent spinner-style value changes. */
+document.querySelectorAll('input[type="number"]').forEach(function(input) {
+  input.addEventListener('keydown', function(event) {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+    }
+  });
+  input.addEventListener('wheel', function(event) {
+    if (document.activeElement === input) {
+      event.preventDefault();
+    }
+  }, { passive: false });
+});
+</script>
+
 </body>
 </html>
