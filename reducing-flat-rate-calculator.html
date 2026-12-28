@@ -143,6 +143,29 @@ button{border:0;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:
  tr{break-inside:avoid;page-break-inside:avoid}
  tfoot{display:table-row-group}
 }
+
+/* RAYCALC educational content section */
+.info-section{margin-top:25px;background:#fff;border:1px solid #e1e8f2;border-radius:22px;padding:28px 32px;box-shadow:0 8px 30px rgba(27,57,99,.04)}
+.info-section h2{font-size:23px;margin:0 0 13px;color:var(--navy)}
+.info-section h3{font-size:17px;margin:23px 0 8px;color:#173d70}
+.info-section p,.info-section li{color:#53647c;line-height:1.75;font-size:15px}
+.info-section p{margin:8px 0 12px}
+.info-section ul,.info-section ol{padding-left:22px;margin:8px 0}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:17px}
+.info-card{background:#f5f8fd;border:1px solid #e4ebf5;border-radius:14px;padding:17px}
+.info-card strong{display:block;color:#173d70;margin-bottom:6px}
+.info-card p{margin:0;font-size:14px}
+.info-table{width:100%;min-width:0;border-collapse:collapse;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.info-table td,.info-table th{padding:12px 14px;text-align:left;border-bottom:1px solid #e8edf4;white-space:normal}
+.info-table th{background:#f1f6ff;color:#53647c;font-size:12px}
+.info-table tr:last-child td{border-bottom:0}
+.faq-item{padding:15px 0;border-bottom:1px solid #e8edf4}
+.faq-item:last-child{border-bottom:0}
+.faq-item h3{margin:0 0 6px}
+.faq-item p{margin:0}
+@media(max-width:650px){.info-section{padding:22px 18px}.info-grid{grid-template-columns:1fr}.info-table{font-size:13px}}
+@media print{.info-section{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -221,6 +244,66 @@ button{border:0;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:
       </table>
     </div>
   </section>
+
+  <section class="info-section" aria-labelledby="rate-guide-title">
+    <h2 id="rate-guide-title">Reducing Balance vs Flat Interest Rate: What Is the Difference?</h2>
+    <p>Reducing-balance and flat-rate methods are two different ways of calculating loan interest. A quoted annual percentage can look similar across loan offers even when the actual interest cost is very different. This calculator estimates the interest on a reducing-balance loan and expresses that interest as an equivalent annual flat rate for the selected principal and tenure.</p>
+    <div class="info-grid">
+      <div class="info-card"><strong>Reducing-balance method</strong><p>Interest for each month is calculated on the outstanding loan principal. As you repay principal, the balance falls and the interest portion generally becomes smaller.</p></div>
+      <div class="info-card"><strong>Flat-rate method</strong><p>Interest is generally calculated on the original principal for the full agreed tenure, rather than on the declining outstanding balance. The principal is repaid through installments as well.</p></div>
+    </div>
+    <h3>How this calculator finds the equivalent Flat Interest Rate</h3>
+    <p>The calculator first estimates the monthly EMI using the reducing-balance method. It then totals the interest over the selected tenure. The equivalent flat rate is the annual rate which, when applied to the original principal for the full tenure, produces the same total interest.</p>
+    <p><strong>Equivalent flat rate = (Total reducing-balance interest ÷ (Loan principal × Tenure in years)) × 100</strong></p>
+    <p>This is an equivalent comparison for the specific loan amount and tenure entered. It is not a universal conversion factor: changing the principal, interest rate or tenure can change the equivalent flat rate.</p>
+    <h3>Reducing-balance EMI formula</h3>
+    <p>For a fixed annual interest rate and monthly installments, the EMI is calculated as:</p>
+    <p><strong>EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</strong></p>
+    <ul>
+      <li><strong>P</strong> is the original loan principal.</li>
+      <li><strong>r</strong> is the monthly interest rate (annual rate ÷ 12 ÷ 100).</li>
+      <li><strong>n</strong> is the total number of monthly installments.</li>
+    </ul>
+    <p>When the annual interest rate is 0%, the EMI is the principal divided by the number of installments.</p>
+  </section>
+
+  <section class="info-section" aria-labelledby="rate-example-title">
+    <h2 id="rate-example-title">Illustrative Example: Reducing Rate and Equivalent Flat Rate</h2>
+    <p>Consider a hypothetical loan of ₹10,00,000 for 5 years at 12% per annum on a monthly reducing-balance basis. The following figures are illustrative and rounded for explanation.</p>
+    <table class="info-table" aria-label="Illustrative reducing and flat rate comparison">
+      <tbody>
+        <tr><th>Loan detail</th><th>Illustrative value</th></tr>
+        <tr><td>Loan principal</td><td>₹10,00,000</td></tr>
+        <tr><td>Reducing interest rate</td><td>12% per annum</td></tr>
+        <tr><td>Tenure</td><td>5 years (60 months)</td></tr>
+        <tr><td>Estimated monthly EMI</td><td>₹22,244</td></tr>
+        <tr><td>Total interest over the tenure</td><td>Approximately ₹3,34,667</td></tr>
+        <tr><td>Equivalent annual Flat Interest Rate</td><td>Approximately 6.69%</td></tr>
+      </tbody>
+    </table>
+    <p>The equivalent flat rate is lower than the reducing-balance rate in this example because the flat-rate calculation applies the percentage to the original principal for the full tenure. This example is not a lender quote; actual offers can differ due to fees, insurance, payment dates, rounding and lender-specific terms.</p>
+    <h3>How to use the calculator</h3>
+    <ol>
+      <li>Enter the loan amount you want to compare.</li>
+      <li>Enter the loan tenure in years. Half-year increments are supported.</li>
+      <li>Enter the annual reducing-balance interest rate.</li>
+      <li>Review the estimated monthly EMI, total interest and total repayment.</li>
+      <li>Check the equivalent Flat Interest Rate and the installment-wise repayment schedule.</li>
+      <li>Use Download PDF to save or print the comparison and repayment schedule.</li>
+    </ol>
+  </section>
+
+  <section class="info-section" aria-labelledby="rate-faq-title">
+    <h2 id="rate-faq-title">Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>1. Is a reducing interest rate the same as a flat interest rate?</h3><p>No. Under a reducing-balance method, interest is calculated on the outstanding principal. Under a flat method, interest is generally calculated on the original principal for the full tenure.</p></div>
+    <div class="faq-item"><h3>2. Why is the equivalent flat rate usually lower?</h3><p>With a reducing-balance loan, the outstanding principal declines as installments are paid. A flat-rate calculation applies interest to the original principal throughout the tenure, so a lower flat percentage can represent a similar total interest amount.</p></div>
+    <div class="faq-item"><h3>3. Does the equivalent flat rate stay the same for every tenure?</h3><p>No. The equivalent rate depends on the principal, reducing interest rate and tenure entered. Change any of these inputs and the equivalent flat rate may change.</p></div>
+    <div class="faq-item"><h3>4. Does this calculator include processing fees or insurance?</h3><p>No. The estimate excludes processing fees, insurance, taxes, late charges, prepayment charges and other lender fees. Include these separately when comparing the overall cost of loan offers.</p></div>
+    <div class="faq-item"><h3>5. Why can my lender's EMI differ from this result?</h3><p>Lenders may use different rounding rules, installment dates, day-count conventions, rate structures or repayment terms. Use the lender's official repayment schedule for the final payable amounts.</p></div>
+    <div class="faq-item"><h3>6. Can I download the repayment schedule?</h3><p>Yes. Use the Download PDF option to print or save the comparison and installment-wise schedule as a PDF.</p></div>
+    <div class="faq-item"><h3>7. Is the equivalent flat rate a loan offer or financial advice?</h3><p>No. This calculator is an educational estimation tool. It does not provide loan approval, a lender quote, a credit assessment or financial advice. Confirm all rates, charges and repayment terms directly with the lender.</p></div>
+  </section>
+
   <div class="footer">RAYCALC • Simple tools for smarter calculations</div>
 </main>
 
