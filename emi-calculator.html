@@ -414,6 +414,15 @@ tbody tr:hover{background:#f8fbff}
     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
     const a=document.createElement("a");a.href=url;a.download="RAYCALC-EMI-Repayment-Schedule.csv";a.click();URL.revokeObjectURL(url);
   }
+  // Prevent number fields from changing through native spinner controls, keyboard arrows, or mouse-wheel scrolling.
+  ["amount","rate","years"].forEach(id=>{
+    const field=$(id);
+    field.addEventListener("keydown",event=>{
+      if(event.key==="ArrowUp" || event.key==="ArrowDown") event.preventDefault();
+    });
+    field.addEventListener("wheel",event=>event.preventDefault(),{passive:false});
+  });
+
   ["amount","amountRange","rate","rateRange","years","yearsRange"].forEach(id=>$(id).addEventListener("input",()=>sync(id)));
   $("amount").addEventListener("change",()=>normalizeInput("amount",1000,10000000,1000000));
   $("rate").addEventListener("change",()=>normalizeInput("rate",0,40,9));
